@@ -5,6 +5,7 @@ function getCookie(name) {
 
 document.addEventListener("DOMContentLoaded", () => {
   const players = JSON.parse(document.getElementById("players-data").textContent);
+  const matchInfo = document.getElementById("match-info");
   const goalBtn = document.getElementById("goal-btn");
   const panel = document.getElementById("player-buttons");
   const feedback = document.getElementById("goal-feedback");
@@ -21,7 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   goalBtn.addEventListener("click", () => {
-    panel.classList.toggle("hidden");
+    matchInfo.classList.add("hidden");
+    feedback.classList.add("hidden");
+    panel.classList.remove("hidden");
   });
 
   function recordGoal(player) {
@@ -34,6 +37,7 @@ document.addEventListener("DOMContentLoaded", () => {
         feedback.textContent = `Goal recorded for ${data.player}!`;
         feedback.classList.remove("hidden");
         panel.classList.add("hidden");
+        matchInfo.classList.remove("hidden");
       });
   }
 });
