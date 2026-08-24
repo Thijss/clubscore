@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Assist, Game, Goal, Player
+from .models import Assist, Game, Goal, OpponentGoal, Player
 
 
 def home(request):
@@ -35,6 +35,13 @@ def record_goal(request, pk, player_id):
     player = get_object_or_404(Player, pk=player_id)
     goal = Goal.objects.create(game=game, player=player)
     return JsonResponse({"ok": True, "goal_id": goal.id, "player": player.name})
+
+
+@require_POST
+def record_opponent_goal(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    OpponentGoal.objects.create(game=game)
+    return JsonResponse({"ok": True})
 
 
 @require_POST

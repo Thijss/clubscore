@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const players = JSON.parse(document.getElementById("players-data").textContent);
   const matchInfo = document.getElementById("match-info");
   const goalBtn = document.getElementById("goal-btn");
+  const opponentGoalBtn = document.getElementById("opponent-goal-btn");
   const panel = document.getElementById("player-buttons");
   const assistChoice = document.getElementById("assist-choice");
   const assistBtn = document.getElementById("assist-btn");
@@ -53,6 +54,10 @@ document.addEventListener("DOMContentLoaded", () => {
     panel.classList.remove("hidden");
   });
 
+  opponentGoalBtn.addEventListener("click", () => {
+    recordOpponentGoal();
+  });
+
   assistBtn.addEventListener("click", () => {
     hideAll();
     buildPlayerButtons(assistPanel, scorerId, (player) => recordAssist(player));
@@ -87,6 +92,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((res) => res.json())
       .then((data) => {
         feedback.textContent = `Assist recorded for ${data.player}!`;
+        reset();
+        feedback.classList.remove("hidden");
+      });
+  }
+
+  function recordOpponentGoal() {
+    fetch(`/${window.GAME_ID}/opponent-goal/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+    })
+      .then((res) => res.json())
+      .then(() => {
+        feedback.textContent = "Opponent goal recorded.";
         reset();
         feedback.classList.remove("hidden");
       });
