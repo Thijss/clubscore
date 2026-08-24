@@ -26,10 +26,15 @@ class GameAdmin(ModelAdmin):
 
 @admin.register(Goal)
 class GoalAdmin(ModelAdmin):
-    list_display = ["game", "player", "created_at"]
+    list_display = ["game", "player", "assist_player", "created_at"]
     list_filter = ["game"]
     search_fields = ["player__name", "game__opponent"]
     autocomplete_fields = ["game", "player"]
+
+    @admin.display(description="Assist")
+    def assist_player(self, obj):
+        assist = getattr(obj, "assist", None)
+        return assist.player if assist else "-"
 
 
 @admin.register(Assist)
