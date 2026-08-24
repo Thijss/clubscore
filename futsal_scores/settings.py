@@ -122,6 +122,14 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
+# Authentication
+# https://docs.djangoproject.com/en/6.1/topics/auth/default/
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'matches:home'
+LOGOUT_REDIRECT_URL = 'login'
+
+
 # Unfold admin theme
 # https://unfoldadmin.com/docs/configuration/colors/
 

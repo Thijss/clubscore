@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,10 +8,12 @@ from django.views.decorators.http import require_POST
 from .models import Assist, Game, Goal, OpponentGoal, Player, Team
 
 
+@login_required
 def home(request):
     return render(request, "matches/home.html")
 
 
+@login_required
 def start_match(request):
     if request.method == "POST":
         opponent = request.POST.get("opponent", "").strip()
@@ -50,6 +53,7 @@ def _build_events(game):
     return events
 
 
+@login_required
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
     players = list(Player.objects.values("id", "name"))
@@ -64,6 +68,7 @@ def match_detail(request, pk):
     })
 
 
+@login_required
 @require_POST
 def record_goal(request, pk, player_id):
     game = get_object_or_404(Game, pk=pk)
@@ -78,6 +83,7 @@ def record_goal(request, pk, player_id):
     })
 
 
+@login_required
 @require_POST
 def record_opponent_goal(request, pk):
     game = get_object_or_404(Game, pk=pk)
@@ -89,6 +95,7 @@ def record_opponent_goal(request, pk):
     })
 
 
+@login_required
 @require_POST
 def record_assist(request, pk, goal_id, player_id):
     game = get_object_or_404(Game, pk=pk)
@@ -101,6 +108,7 @@ def record_assist(request, pk, goal_id, player_id):
     return JsonResponse({"ok": True, "player": player.name})
 
 
+@login_required
 @require_POST
 def undo_last_event(request, pk):
     game = get_object_or_404(Game, pk=pk)
