@@ -8,23 +8,61 @@ document.addEventListener("DOMContentLoaded", () => {
   const matchInfo = document.getElementById("match-info");
   const goalBtn = document.getElementById("goal-btn");
   const panel = document.getElementById("player-buttons");
+  const assistChoice = document.getElementById("assist-choice");
+  const assistBtn = document.getElementById("assist-btn");
+  const noAssistBtn = document.getElementById("no-assist-btn");
+  const assistPanel = document.getElementById("assist-player-buttons");
   const feedback = document.getElementById("goal-feedback");
   const csrftoken = getCookie("csrftoken");
 
-  // Build player buttons once, up front (no extra request needed).
-  players.forEach((player) => {
-    const btn = document.createElement("button");
-    btn.textContent = player.name;
-    btn.className =
-      "rounded-lg bg-slate-100 px-3 py-2 font-medium text-slate-800 hover:bg-sky-100 transition";
-    btn.addEventListener("click", () => recordGoal(player));
-    panel.appendChild(btn);
-  });
+  let currentGoalId = null;
+  let scorerId = null;
+
+  function hideAll() {
+    matchInfo.classList.add("hidden");
+    panel.classList.add("hidden");
+    assistChoice.classList.add("hidden");
+    assistPanel.classList.add("hidden");
+    feedback.classList.add("hidden");
+  }
+
+  function reset() {
+    hideAll();
+    matchInfo.classList.remove("hidden");
+  }
+
+  function buildPlayerButtons(container, excludePlayerId, onClick) {
+    container.innerHTML = "";
+    players
+      .filter((player) => player.id !== excludePlayerId)
+      .forEach((player) => {
+        const btn = document.createElement("button");
+        btn.textContent = player.name;
+        btn.className =
+          "rounded-lg bg-slate-100 px-3 py-2 font-medium text-slate-800 hover:bg-sky-100 transition";
+        btn.addEventListener("click", () => onClick(player));
+        container.appendChild(btn);
+      });
+  }
+
+  // Build the initial scorer buttons once, up front (no extra request needed).
+  buildPlayerButtons(panel, null, (player) => recordGoal(player));
 
   goalBtn.addEventListener("click", () => {
-    matchInfo.classList.add("hidden");
-    feedback.classList.add("hidden");
+    hideAll();
     panel.classList.remove("hidden");
+  });
+
+  assistBtn.addEventListener("click", () => {
+    hideAll();
+    buildPlayerButtons(assistPanel, scorerId, (player) => recordAssist(player));
+    assistPanel.classList.remove("hidden");
+  });
+
+  noAssistBtn.addEventListener("click", () => {
+    feedback.textContent = "Goal recorded, no assist.";
+    reset();
+    feedback.classList.remove("hidden");
   });
 
   function recordGoal(player) {
@@ -34,10 +72,23 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((res) => res.json())
       .then((data) => {
-        feedback.textContent = `Goal recorded for ${data.player}!`;
+        currentGoalId = data.goal_id;
+        scorerId = player.id;
+        hideAll();
+        assistChoice.classList.remove("hidden");
+      });
+  }
+
+  function recordAssist(player) {
+    fetch(`/${window.GAME_ID}/goal/${currentGoalId}/assist/${player.id}/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        feedback.textContent = `Assist recorded for ${data.player}!`;
+        reset();
         feedback.classList.remove("hidden");
-        panel.classList.add("hidden");
-        matchInfo.classList.remove("hidden");
       });
   }
 });
