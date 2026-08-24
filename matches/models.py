@@ -33,21 +33,26 @@ class Game(models.Model):
         return f"vs {self.opponent} on {self.date}"
 
 
-class Event(models.Model):
-    GOAL = "goal"
-    ASSIST = "assist"
-    EVENT_TYPES = [
-        (GOAL, "Goal"),
-        (ASSIST, "Assist"),
-    ]
-
-    game = models.ForeignKey(Game, related_name="events", on_delete=models.CASCADE)
-    player = models.ForeignKey(Player, related_name="events", on_delete=models.CASCADE)
-    event_type = models.CharField(max_length=10, choices=EVENT_TYPES)
+class AbstractEvent(models.Model):
+    game = models.ForeignKey(
+        Game, related_name="%(class)ss", on_delete=models.CASCADE
+    )
+    player = models.ForeignKey(
+        Player, related_name="%(class)ss", on_delete=models.CASCADE
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        abstract = True
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.player} - {self.get_event_type_display()} ({self.game})"
+        return f"{self.player} - {self._meta.verbose_name.title()} ({self.game})"
+
+
+class Goal(AbstractEvent):
+    pass
+
+
+class Assist(AbstractEvent):
+    pass

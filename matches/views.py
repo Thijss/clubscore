@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Event, Game, Player
+from .models import Game, Goal, Player
 
 
 def home(request):
@@ -32,5 +32,5 @@ def match_detail(request, pk):
 def record_goal(request, pk, player_id):
     game = get_object_or_404(Game, pk=pk)
     player = get_object_or_404(Player, pk=player_id)
-    Event.objects.create(game=game, player=player, event_type=Event.GOAL)
+    Goal.objects.create(game=game, player=player)
     return JsonResponse({"ok": True, "player": player.name})
