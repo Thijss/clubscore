@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from .models import Assist, Game, Goal, Player, Team
+from .models import Assist, Game, Goal, OpponentGoal, Player, Team
 
 
 @admin.register(Team)
@@ -43,3 +43,11 @@ class AssistAdmin(ModelAdmin):
     list_filter = ["game"]
     search_fields = ["player__name", "game__opponent"]
     autocomplete_fields = ["game", "player", "goal"]
+
+
+@admin.register(OpponentGoal)
+class OpponentGoalAdmin(ModelAdmin):
+    list_display = ["game", "created_at"]
+    list_filter = ["game"]
+    search_fields = ["game__opponent"]
+    autocomplete_fields = ["game"]

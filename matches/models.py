@@ -55,6 +55,19 @@ class Goal(AbstractEvent):
     pass
 
 
+class OpponentGoal(models.Model):
+    game = models.ForeignKey(
+        Game, related_name="opponentgoals", on_delete=models.CASCADE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Opponent Goal ({self.game})"
+
+
 class Assist(AbstractEvent):
     goal = models.OneToOneField(Goal, related_name="assist", on_delete=models.CASCADE)
 
