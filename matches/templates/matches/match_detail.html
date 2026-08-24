@@ -1,0 +1,18 @@
+{% extends "matches/base.html" %}
+
+{% block title %}{{ game }} - Futsal Scores{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
+    <p class="text-slate-500 mb-2">Match started</p>
+    <h1 class="text-3xl font-bold text-sky-900 mb-1">vs {{ game.opponent }}</h1>
+    <p class="text-slate-500 mb-6">{{ game.date }}</p>
+
+    <a
+        href="{% url 'matches:home' %}"
+        class="inline-block rounded-lg bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700"
+    >
+        Start another match
+    </a>
+</div>
+{% endblock %}

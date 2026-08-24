@@ -1,0 +1,11 @@
+from django.urls import path
+
+from . import views
+
+app_name = "matches"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("start/", views.start_match, name="start_match"),
+    path("<int:pk>/", views.match_detail, name="match_detail"),
+]
