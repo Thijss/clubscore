@@ -1,7 +1,9 @@
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
-from .models import Game
+from .models import Event, Game, Player
 
 
 def home(request):
@@ -19,4 +21,16 @@ def start_match(request):
 
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    return render(request, "matches/match_detail.html", {"game": game})
+    players = list(Player.objects.values("id", "name"))
+    return render(request, "matches/match_detail.html", {
+        "game": game,
+        "players": players,
+    })
+
+
+@require_POST
+def record_goal(request, pk, player_id):
+    game = get_object_or_404(Game, pk=pk)
+    player = get_object_or_404(Player, pk=player_id)
+    Event.objects.create(game=game, player=player, event_type=Event.GOAL)
+    return JsonResponse({"ok": True, "player": player.name})
