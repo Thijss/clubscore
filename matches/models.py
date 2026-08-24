@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -56,3 +57,14 @@ class Goal(AbstractEvent):
 
 class Assist(AbstractEvent):
     goal = models.OneToOneField(Goal, related_name="assist", on_delete=models.CASCADE)
+
+    def clean(self):
+        super().clean()
+        if self.goal_id and self.player_id == self.goal.player_id:
+            raise ValidationError(
+                "The assisting player cannot be the same player who scored the goal."
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
