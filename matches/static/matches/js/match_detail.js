@@ -17,6 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const assistPanel = document.getElementById("assist-player-buttons");
   const assistPanelWrapper = document.getElementById("assist-player-buttons-wrapper");
   const assistBackBtn = document.getElementById("assist-back-btn");
+  const goalsCountEl = document.getElementById("goals-count");
+  const opponentGoalsCountEl = document.getElementById("opponent-goals-count");
   const csrftoken = getCookie("csrftoken");
 
   let currentGoalId = null;
@@ -32,6 +34,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function reset() {
     hideAll();
     matchInfo.classList.remove("hidden");
+  }
+
+  function updateScoreboard(data) {
+    goalsCountEl.textContent = data.goals_count;
+    opponentGoalsCountEl.textContent = data.opponent_goals_count;
   }
 
   function buildPlayerButtons(container, excludePlayerId, onClick) {
@@ -76,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   noAssistBtn.addEventListener("click", () => {
-    reset();
+    window.location.reload();
   });
 
   function recordGoal(player) {
@@ -88,6 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((data) => {
         currentGoalId = data.goal_id;
         scorerId = player.id;
+        updateScoreboard(data);
         hideAll();
         assistChoice.classList.remove("hidden");
       });
@@ -100,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((res) => res.json())
       .then(() => {
-        reset();
+        window.location.reload();
       });
   }
 
@@ -111,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((res) => res.json())
       .then(() => {
-        reset();
+        window.location.reload();
       });
   }
 });

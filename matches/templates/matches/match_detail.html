@@ -15,11 +15,19 @@
 </a>
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
-    <div id="match-info">
-        <p class="text-slate-500 mb-2">Match started</p>
-        <h1 class="text-3xl font-bold text-sky-900 mb-1">vs {{ game.opponent }}</h1>
-        <p class="text-slate-500 mb-6">{{ game.date }}</p>
+    <p class="text-slate-500 mb-4">{{ game.date }}</p>
 
+    <div id="scoreboard" class="flex items-center justify-center gap-3 mb-6">
+        <span class="text-xl font-semibold text-slate-800">{{ team_name }}</span>
+        <span id="goals-count" class="text-3xl font-bold text-emerald-600">{{ goals_count }}</span>
+        <span class="text-2xl font-bold text-slate-400">-</span>
+        <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
+        <span class="text-xl font-semibold text-slate-800">{{ game.opponent }}</span>
+    </div>
+
+    <hr class="border-slate-200 mb-6">
+
+    <div id="match-info">
         <button id="goal-btn"
             class="w-full rounded-lg bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700">
             Goal!
@@ -57,6 +65,38 @@
         </button>
         <div id="assist-player-buttons" class="grid grid-cols-2 gap-2"></div>
     </div>
+
+    {% if events %}
+    <div class="mt-8">
+        <h2 class="text-center text-sm font-semibold uppercase tracking-wide text-slate-500 mb-4">Events</h2>
+        <div class="flex flex-col">
+            {% for event in events %}
+            <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 py-1.5">
+                {% if event.side == "us" %}
+                <div class="text-right">
+                    <span class="font-semibold text-slate-800">
+                        {{ event.player }} ({{ event.score_us }} - {{ event.score_opponent }})
+                    </span>
+                    {% if event.assist %}
+                    <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>
+                    {% endif %}
+                </div>
+                <div class="w-px bg-slate-200 self-stretch"></div>
+                <div></div>
+                {% else %}
+                <div></div>
+                <div class="w-px bg-slate-200 self-stretch"></div>
+                <div class="text-left">
+                    <span class="font-semibold text-slate-800">
+                        ({{ event.score_us }} - {{ event.score_opponent }})
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 </div>
 
 {{ players|json_script:"players-data" }}
