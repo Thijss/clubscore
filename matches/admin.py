@@ -34,7 +34,7 @@ class GoalAdmin(ModelAdmin):
 
 @admin.register(Assist)
 class AssistAdmin(ModelAdmin):
-    list_display = ["game", "player", "created_at"]
+    list_display = ["game", "player", "goal", "created_at"]
     list_filter = ["game"]
     search_fields = ["player__name", "game__opponent"]
-    autocomplete_fields = ["game", "player"]
+    autocomplete_fields = ["game", "player", "goal"]

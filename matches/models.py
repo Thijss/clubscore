@@ -55,4 +55,4 @@ class Goal(AbstractEvent):
 
 
 class Assist(AbstractEvent):
-    pass
+    goal = models.OneToOneField(Goal, related_name="assist", on_delete=models.CASCADE)
