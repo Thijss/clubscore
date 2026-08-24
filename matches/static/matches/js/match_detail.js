@@ -8,11 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const matchInfo = document.getElementById("match-info");
   const goalBtn = document.getElementById("goal-btn");
   const opponentGoalBtn = document.getElementById("opponent-goal-btn");
+  const panelWrapper = document.getElementById("player-buttons-wrapper");
+  const backBtn = document.getElementById("back-btn");
   const panel = document.getElementById("player-buttons");
   const assistChoice = document.getElementById("assist-choice");
   const assistBtn = document.getElementById("assist-btn");
   const noAssistBtn = document.getElementById("no-assist-btn");
   const assistPanel = document.getElementById("assist-player-buttons");
+  const assistPanelWrapper = document.getElementById("assist-player-buttons-wrapper");
+  const assistBackBtn = document.getElementById("assist-back-btn");
   const feedback = document.getElementById("goal-feedback");
   const csrftoken = getCookie("csrftoken");
 
@@ -21,9 +25,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function hideAll() {
     matchInfo.classList.add("hidden");
-    panel.classList.add("hidden");
+    panelWrapper.classList.add("hidden");
     assistChoice.classList.add("hidden");
-    assistPanel.classList.add("hidden");
+    assistPanelWrapper.classList.add("hidden");
     feedback.classList.add("hidden");
   }
 
@@ -51,7 +55,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   goalBtn.addEventListener("click", () => {
     hideAll();
-    panel.classList.remove("hidden");
+    panelWrapper.classList.remove("hidden");
+  });
+
+  backBtn.addEventListener("click", () => {
+    reset();
   });
 
   opponentGoalBtn.addEventListener("click", () => {
@@ -61,7 +69,12 @@ document.addEventListener("DOMContentLoaded", () => {
   assistBtn.addEventListener("click", () => {
     hideAll();
     buildPlayerButtons(assistPanel, scorerId, (player) => recordAssist(player));
-    assistPanel.classList.remove("hidden");
+    assistPanelWrapper.classList.remove("hidden");
+  });
+
+  assistBackBtn.addEventListener("click", () => {
+    hideAll();
+    assistChoice.classList.remove("hidden");
   });
 
   noAssistBtn.addEventListener("click", () => {
