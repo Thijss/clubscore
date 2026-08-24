@@ -15,7 +15,6 @@ class GameAdmin(ModelAdmin):
     list_display = ["opponent", "date"]
     list_filter = ["date"]
     search_fields = ["opponent"]
-    filter_horizontal = ["players"]
 
 
 @admin.register(Event)

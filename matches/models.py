@@ -14,7 +14,6 @@ class Player(models.Model):
 class Game(models.Model):
     opponent = models.CharField(max_length=100)
     date = models.DateField()
-    players = models.ManyToManyField(Player, related_name="games", blank=True)
 
     class Meta:
         ordering = ["-date"]

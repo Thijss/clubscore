@@ -122,6 +122,30 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
+# Unfold admin theme
+# https://unfoldadmin.com/docs/configuration/colors/
+
+UNFOLD = {
+    "SITE_TITLE": "Futsal Scores",
+    "SITE_HEADER": "Futsal Scores",
+    "COLORS": {
+        "primary": {
+            "50": "240 247 254",
+            "100": "226 240 254",
+            "200": "192 222 252",
+            "300": "143 197 250",
+            "400": "74 162 247",
+            "500": "11 130 244",
+            "600": "7 84 158",
+            "700": "6 66 125",
+            "800": "4 52 98",
+            "900": "3 39 73",
+            "950": "2 26 49",
+        },
+    },
+}
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
