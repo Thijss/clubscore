@@ -17,7 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const assistPanel = document.getElementById("assist-player-buttons");
   const assistPanelWrapper = document.getElementById("assist-player-buttons-wrapper");
   const assistBackBtn = document.getElementById("assist-back-btn");
-  const feedback = document.getElementById("goal-feedback");
   const csrftoken = getCookie("csrftoken");
 
   let currentGoalId = null;
@@ -28,7 +27,6 @@ document.addEventListener("DOMContentLoaded", () => {
     panelWrapper.classList.add("hidden");
     assistChoice.classList.add("hidden");
     assistPanelWrapper.classList.add("hidden");
-    feedback.classList.add("hidden");
   }
 
   function reset() {
@@ -78,9 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   noAssistBtn.addEventListener("click", () => {
-    feedback.textContent = "Goal recorded, no assist.";
     reset();
-    feedback.classList.remove("hidden");
   });
 
   function recordGoal(player) {
@@ -103,10 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
       headers: { "X-CSRFToken": csrftoken },
     })
       .then((res) => res.json())
-      .then((data) => {
-        feedback.textContent = `Assist recorded for ${data.player}!`;
+      .then(() => {
         reset();
-        feedback.classList.remove("hidden");
       });
   }
 
@@ -117,9 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((res) => res.json())
       .then(() => {
-        feedback.textContent = "Opponent goal recorded.";
         reset();
-        feedback.classList.remove("hidden");
       });
   }
 });
