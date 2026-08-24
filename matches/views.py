@@ -26,7 +26,11 @@ def start_match(request):
 def _build_events(game):
     combined = list(
         game.events.filter(
-            event_type__in=[Event.EventType.GOAL, Event.EventType.OPPONENT_GOAL]
+            event_type__in=[
+                Event.EventType.GOAL,
+                Event.EventType.OPPONENT_GOAL,
+                Event.EventType.HALF_TIME,
+            ]
         )
         .select_related("player", "assist__player")
         .order_by("created_at")
@@ -36,6 +40,10 @@ def _build_events(game):
     score_us = 0
     score_opponent = 0
     for obj in combined:
+        if obj.event_type == Event.EventType.HALF_TIME:
+            events.append({"side": "half_time"})
+            continue
+
         side = "us" if obj.event_type == Event.EventType.GOAL else "opponent"
         if side == "us":
             score_us += 1
@@ -61,12 +69,16 @@ def match_detail(request, pk):
     opponent_goals_count = game.events.filter(
         event_type=Event.EventType.OPPONENT_GOAL
     ).count()
+    half_time_added = game.events.filter(
+        event_type=Event.EventType.HALF_TIME
+    ).exists()
     return render(request, "matches/match_detail.html", {
         "game": game,
         "players": players,
         "team_name": team.name if team else "Us",
         "goals_count": goals_count,
         "opponent_goals_count": opponent_goals_count,
+        "half_time_added": half_time_added,
         "events": _build_events(game),
     })
 
@@ -122,6 +134,19 @@ def record_assist(request, pk, goal_id, player_id):
     except ValidationError as exc:
         return JsonResponse({"ok": False, "errors": exc.message_dict}, status=400)
     return JsonResponse({"ok": True, "player": player.name})
+
+
+@login_required
+@require_POST
+def record_half_time(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    if game.events.filter(event_type=Event.EventType.HALF_TIME).exists():
+        return JsonResponse(
+            {"ok": False, "errors": {"__all__": ["Half time has already been added."]}},
+            status=400,
+        )
+    Event.objects.create(game=game, event_type=Event.EventType.HALF_TIME)
+    return JsonResponse({"ok": True})
 
 
 @login_required

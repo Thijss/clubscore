@@ -1,7 +1,16 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from .models import AssistEvent, Event, Game, GoalEvent, OpponentGoalEvent, Player, Team
+from .models import (
+    AssistEvent,
+    Event,
+    Game,
+    GoalEvent,
+    HalfTimeEvent,
+    OpponentGoalEvent,
+    Player,
+    Team,
+)
 
 
 @admin.register(Team)
@@ -66,4 +75,17 @@ class OpponentGoalEventAdmin(ModelAdmin):
 
     def save_model(self, request, obj, form, change):
         obj.event_type = Event.EventType.OPPONENT_GOAL
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(HalfTimeEvent)
+class HalfTimeEventAdmin(ModelAdmin):
+    list_display = ["game", "created_at"]
+    list_filter = ["game"]
+    search_fields = ["game__opponent"]
+    autocomplete_fields = ["game"]
+    exclude = ["event_type", "player", "goal"]
+
+    def save_model(self, request, obj, form, change):
+        obj.event_type = Event.EventType.HALF_TIME
         super().save_model(request, obj, form, change)

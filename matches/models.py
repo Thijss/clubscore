@@ -39,6 +39,7 @@ class Event(models.Model):
         GOAL = "goal", "Goal"
         ASSIST = "assist", "Assist"
         OPPONENT_GOAL = "opponent_goal", "Opponent Goal"
+        HALF_TIME = "half_time", "Half Time"
 
     game = models.ForeignKey(Game, related_name="events", on_delete=models.CASCADE)
     event_type = models.CharField(max_length=20, choices=EventType.choices)
@@ -74,11 +75,10 @@ class Event(models.Model):
                 raise ValidationError(
                     f"A player is required for a {self.get_event_type_display()} event."
                 )
-        else:
-            if self.player_id:
-                raise ValidationError(
-                    "Opponent goal events cannot have a player."
-                )
+        elif self.player_id:
+            raise ValidationError(
+                f"{self.get_event_type_display()} events cannot have a player."
+            )
 
         if self.event_type == self.EventType.ASSIST:
             if not self.goal_id:
@@ -91,6 +91,15 @@ class Event(models.Model):
                 )
         elif self.goal_id:
             raise ValidationError("Only assist events can reference a goal.")
+
+        if self.event_type == self.EventType.HALF_TIME:
+            existing = self.game.events.filter(event_type=self.EventType.HALF_TIME)
+            if self.pk:
+                existing = existing.exclude(pk=self.pk)
+            if existing.exists():
+                raise ValidationError(
+                    "A match can only have one half-time event."
+                )
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -110,6 +119,11 @@ class AssistEventManager(models.Manager):
 class OpponentGoalEventManager(models.Manager):
     def get_queryset(self):
         return super().get_queryset().filter(event_type=Event.EventType.OPPONENT_GOAL)
+
+
+class HalfTimeEventManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(event_type=Event.EventType.HALF_TIME)
 
 
 class GoalEvent(Event):
@@ -137,3 +151,12 @@ class OpponentGoalEvent(Event):
         proxy = True
         verbose_name = "Opponent Goal"
         verbose_name_plural = "Opponent Goals"
+
+
+class HalfTimeEvent(Event):
+    objects = HalfTimeEventManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Half Time"
+        verbose_name_plural = "Half Time"

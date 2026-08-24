@@ -38,6 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const goalsCountEl = document.getElementById("goals-count");
   const opponentGoalsCountEl = document.getElementById("opponent-goals-count");
   const undoBtn = document.getElementById("undo-btn");
+  const halfTimeBtn = document.getElementById("half-time-btn");
   const csrftoken = getCookie("csrftoken");
 
   if (sessionStorage.getItem("celebrateGoal")) {
@@ -102,6 +103,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (halfTimeBtn) {
+    halfTimeBtn.addEventListener("click", () => {
+      if (halfTimeBtn.disabled) return;
+      recordHalfTime();
+    });
+  }
+
   assistBtn.addEventListener("click", () => {
     hideAll();
     buildPlayerButtons(assistPanel, scorerId, (player) => recordAssist(player));
@@ -158,6 +166,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function recordUndo() {
     fetch(`/${window.GAME_ID}/undo/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+    })
+      .then((res) => res.json())
+      .then(() => {
+        window.location.reload();
+      });
+  }
+
+  function recordHalfTime() {
+    fetch(`/${window.GAME_ID}/half-time/`, {
       method: "POST",
       headers: { "X-CSRFToken": csrftoken },
     })

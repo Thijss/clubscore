@@ -19,5 +19,6 @@ urlpatterns = [
         views.record_assist,
         name="record_assist",
     ),
+    path("<int:pk>/half-time/", views.record_half_time, name="record_half_time"),
     path("<int:pk>/undo/", views.undo_last_event, name="undo_last_event"),
 ]
