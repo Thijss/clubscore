@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from .models import Assist, Game, Goal, OpponentGoal, Player, Team
+from .models import AssistEvent, Event, Game, GoalEvent, OpponentGoalEvent, Player, Team
 
 
 @admin.register(Team)
@@ -24,12 +24,17 @@ class GameAdmin(ModelAdmin):
     search_fields = ["opponent"]
 
 
-@admin.register(Goal)
-class GoalAdmin(ModelAdmin):
+@admin.register(GoalEvent)
+class GoalEventAdmin(ModelAdmin):
     list_display = ["game", "player", "assist_player", "created_at"]
     list_filter = ["game"]
     search_fields = ["player__name", "game__opponent"]
     autocomplete_fields = ["game", "player"]
+    exclude = ["event_type", "goal"]
+
+    def save_model(self, request, obj, form, change):
+        obj.event_type = Event.EventType.GOAL
+        super().save_model(request, obj, form, change)
 
     @admin.display(description="Assist")
     def assist_player(self, obj):
@@ -37,17 +42,28 @@ class GoalAdmin(ModelAdmin):
         return assist.player if assist else "-"
 
 
-@admin.register(Assist)
-class AssistAdmin(ModelAdmin):
+@admin.register(AssistEvent)
+class AssistEventAdmin(ModelAdmin):
     list_display = ["game", "player", "goal", "created_at"]
     list_filter = ["game"]
     search_fields = ["player__name", "game__opponent"]
-    autocomplete_fields = ["game", "player", "goal"]
+    autocomplete_fields = ["game", "player"]
+    raw_id_fields = ["goal"]
+    exclude = ["event_type"]
+
+    def save_model(self, request, obj, form, change):
+        obj.event_type = Event.EventType.ASSIST
+        super().save_model(request, obj, form, change)
 
 
-@admin.register(OpponentGoal)
-class OpponentGoalAdmin(ModelAdmin):
+@admin.register(OpponentGoalEvent)
+class OpponentGoalEventAdmin(ModelAdmin):
     list_display = ["game", "created_at"]
     list_filter = ["game"]
     search_fields = ["game__opponent"]
     autocomplete_fields = ["game"]
+    exclude = ["event_type", "player", "goal"]
+
+    def save_model(self, request, obj, form, change):
+        obj.event_type = Event.EventType.OPPONENT_GOAL
+        super().save_model(request, obj, form, change)

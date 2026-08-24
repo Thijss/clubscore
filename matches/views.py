@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Assist, Game, Goal, OpponentGoal, Player, Team
+from .models import Event, Game, Player, Team
 
 
 @login_required
@@ -24,20 +24,19 @@ def start_match(request):
 
 
 def _build_events(game):
-    goals = list(
-        game.goals.select_related("player", "assist__player").order_by("created_at")
-    )
-    opponent_goals = list(game.opponentgoals.order_by("created_at"))
-
-    combined = sorted(
-        [("us", goal) for goal in goals] + [("opponent", obj) for obj in opponent_goals],
-        key=lambda item: item[1].created_at,
+    combined = list(
+        game.events.filter(
+            event_type__in=[Event.EventType.GOAL, Event.EventType.OPPONENT_GOAL]
+        )
+        .select_related("player", "assist__player")
+        .order_by("created_at")
     )
 
     events = []
     score_us = 0
     score_opponent = 0
-    for side, obj in combined:
+    for obj in combined:
+        side = "us" if obj.event_type == Event.EventType.GOAL else "opponent"
         if side == "us":
             score_us += 1
         else:
@@ -58,12 +57,16 @@ def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
     players = list(Player.objects.values("id", "name"))
     team = Team.objects.first()
+    goals_count = game.events.filter(event_type=Event.EventType.GOAL).count()
+    opponent_goals_count = game.events.filter(
+        event_type=Event.EventType.OPPONENT_GOAL
+    ).count()
     return render(request, "matches/match_detail.html", {
         "game": game,
         "players": players,
         "team_name": team.name if team else "Us",
-        "goals_count": game.goals.count(),
-        "opponent_goals_count": game.opponentgoals.count(),
+        "goals_count": goals_count,
+        "opponent_goals_count": opponent_goals_count,
         "events": _build_events(game),
     })
 
@@ -73,13 +76,17 @@ def match_detail(request, pk):
 def record_goal(request, pk, player_id):
     game = get_object_or_404(Game, pk=pk)
     player = get_object_or_404(Player, pk=player_id)
-    goal = Goal.objects.create(game=game, player=player)
+    goal = Event.objects.create(
+        game=game, event_type=Event.EventType.GOAL, player=player
+    )
     return JsonResponse({
         "ok": True,
         "goal_id": goal.id,
         "player": player.name,
-        "goals_count": game.goals.count(),
-        "opponent_goals_count": game.opponentgoals.count(),
+        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
+        "opponent_goals_count": game.events.filter(
+            event_type=Event.EventType.OPPONENT_GOAL
+        ).count(),
     })
 
 
@@ -87,11 +94,13 @@ def record_goal(request, pk, player_id):
 @require_POST
 def record_opponent_goal(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    OpponentGoal.objects.create(game=game)
+    Event.objects.create(game=game, event_type=Event.EventType.OPPONENT_GOAL)
     return JsonResponse({
         "ok": True,
-        "goals_count": game.goals.count(),
-        "opponent_goals_count": game.opponentgoals.count(),
+        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
+        "opponent_goals_count": game.events.filter(
+            event_type=Event.EventType.OPPONENT_GOAL
+        ).count(),
     })
 
 
@@ -99,10 +108,17 @@ def record_opponent_goal(request, pk):
 @require_POST
 def record_assist(request, pk, goal_id, player_id):
     game = get_object_or_404(Game, pk=pk)
-    goal = get_object_or_404(Goal, pk=goal_id, game=game)
+    goal = get_object_or_404(
+        Event, pk=goal_id, game=game, event_type=Event.EventType.GOAL
+    )
     player = get_object_or_404(Player, pk=player_id)
     try:
-        Assist.objects.create(game=game, player=player, goal=goal)
+        Event.objects.create(
+            game=game,
+            event_type=Event.EventType.ASSIST,
+            player=player,
+            goal=goal,
+        )
     except ValidationError as exc:
         return JsonResponse({"ok": False, "errors": exc.message_dict}, status=400)
     return JsonResponse({"ok": True, "player": player.name})
@@ -112,16 +128,20 @@ def record_assist(request, pk, goal_id, player_id):
 @require_POST
 def undo_last_event(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    last_goal = game.goals.order_by("-created_at").first()
-    last_opponent_goal = game.opponentgoals.order_by("-created_at").first()
-
-    candidates = [obj for obj in (last_goal, last_opponent_goal) if obj is not None]
-    if candidates:
-        latest = max(candidates, key=lambda obj: obj.created_at)
-        latest.delete()
+    last_scoring_event = (
+        game.events.filter(
+            event_type__in=[Event.EventType.GOAL, Event.EventType.OPPONENT_GOAL]
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if last_scoring_event:
+        last_scoring_event.delete()
 
     return JsonResponse({
         "ok": True,
-        "goals_count": game.goals.count(),
-        "opponent_goals_count": game.opponentgoals.count(),
+        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
+        "opponent_goals_count": game.events.filter(
+            event_type=Event.EventType.OPPONENT_GOAL
+        ).count(),
     })

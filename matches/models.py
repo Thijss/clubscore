@@ -34,30 +34,29 @@ class Game(models.Model):
         return f"vs {self.opponent} on {self.date}"
 
 
-class AbstractEvent(models.Model):
-    game = models.ForeignKey(
-        Game, related_name="%(class)ss", on_delete=models.CASCADE
-    )
+class Event(models.Model):
+    class EventType(models.TextChoices):
+        GOAL = "goal", "Goal"
+        ASSIST = "assist", "Assist"
+        OPPONENT_GOAL = "opponent_goal", "Opponent Goal"
+
+    game = models.ForeignKey(Game, related_name="events", on_delete=models.CASCADE)
+    event_type = models.CharField(max_length=20, choices=EventType.choices)
     player = models.ForeignKey(
-        Player, related_name="%(class)ss", on_delete=models.CASCADE
+        Player,
+        related_name="events",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        abstract = True
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return f"{self.player} - {self._meta.verbose_name.title()} ({self.game})"
-
-
-class Goal(AbstractEvent):
-    pass
-
-
-class OpponentGoal(models.Model):
-    game = models.ForeignKey(
-        Game, related_name="opponentgoals", on_delete=models.CASCADE
+    goal = models.OneToOneField(
+        "self",
+        related_name="assist",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        limit_choices_to={"event_type": EventType.GOAL},
+        help_text="The goal this assist belongs to (assists only).",
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -65,19 +64,76 @@ class OpponentGoal(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"Opponent Goal ({self.game})"
-
-
-class Assist(AbstractEvent):
-    goal = models.OneToOneField(Goal, related_name="assist", on_delete=models.CASCADE)
+        player = f" - {self.player}" if self.player_id else ""
+        return f"{self.get_event_type_display()}{player} ({self.game})"
 
     def clean(self):
         super().clean()
-        if self.goal_id and self.player_id == self.goal.player_id:
-            raise ValidationError(
-                "The assisting player cannot be the same player who scored the goal."
-            )
+        if self.event_type in (self.EventType.GOAL, self.EventType.ASSIST):
+            if not self.player_id:
+                raise ValidationError(
+                    f"A player is required for a {self.get_event_type_display()} event."
+                )
+        else:
+            if self.player_id:
+                raise ValidationError(
+                    "Opponent goal events cannot have a player."
+                )
+
+        if self.event_type == self.EventType.ASSIST:
+            if not self.goal_id:
+                raise ValidationError("An assist must reference the goal it belongs to.")
+            if self.goal.event_type != self.EventType.GOAL:
+                raise ValidationError("An assist can only reference a goal event.")
+            if self.goal_id and self.player_id == self.goal.player_id:
+                raise ValidationError(
+                    "The assisting player cannot be the same player who scored the goal."
+                )
+        elif self.goal_id:
+            raise ValidationError("Only assist events can reference a goal.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class GoalEventManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(event_type=Event.EventType.GOAL)
+
+
+class AssistEventManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(event_type=Event.EventType.ASSIST)
+
+
+class OpponentGoalEventManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(event_type=Event.EventType.OPPONENT_GOAL)
+
+
+class GoalEvent(Event):
+    objects = GoalEventManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Goal"
+        verbose_name_plural = "Goals"
+
+
+class AssistEvent(Event):
+    objects = AssistEventManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Assist"
+        verbose_name_plural = "Assists"
+
+
+class OpponentGoalEvent(Event):
+    objects = OpponentGoalEventManager()
+
+    class Meta:
+        proxy = True
+        verbose_name = "Opponent Goal"
+        verbose_name_plural = "Opponent Goals"
