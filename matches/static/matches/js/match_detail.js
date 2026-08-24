@@ -3,6 +3,24 @@ function getCookie(name) {
   return match ? decodeURIComponent(match[2]) : null;
 }
 
+function celebrateGoal() {
+  const container = document.getElementById("confetti-container");
+  if (!container) return;
+  const colors = ["#f43f5e", "#10b981", "#3b82f6", "#f59e0b", "#a855f7", "#ec4899"];
+  const pieceCount = 80;
+
+  for (let i = 0; i < pieceCount; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti-piece";
+    piece.style.left = `${Math.random() * 100}vw`;
+    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = `${2 + Math.random() * 1.5}s`;
+    piece.style.animationDelay = `${Math.random() * 0.3}s`;
+    container.appendChild(piece);
+    piece.addEventListener("animationend", () => piece.remove());
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const players = JSON.parse(document.getElementById("players-data").textContent);
   const matchInfo = document.getElementById("match-info");
@@ -19,7 +37,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const assistBackBtn = document.getElementById("assist-back-btn");
   const goalsCountEl = document.getElementById("goals-count");
   const opponentGoalsCountEl = document.getElementById("opponent-goals-count");
+  const undoBtn = document.getElementById("undo-btn");
   const csrftoken = getCookie("csrftoken");
+
+  if (sessionStorage.getItem("celebrateGoal")) {
+    sessionStorage.removeItem("celebrateGoal");
+    celebrateGoal();
+  }
 
   let currentGoalId = null;
   let scorerId = null;
@@ -71,6 +95,13 @@ document.addEventListener("DOMContentLoaded", () => {
     recordOpponentGoal();
   });
 
+  if (undoBtn) {
+    undoBtn.addEventListener("click", () => {
+      if (!confirm("Undo the last goal?")) return;
+      recordUndo();
+    });
+  }
+
   assistBtn.addEventListener("click", () => {
     hideAll();
     buildPlayerButtons(assistPanel, scorerId, (player) => recordAssist(player));
@@ -83,6 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   noAssistBtn.addEventListener("click", () => {
+    sessionStorage.setItem("celebrateGoal", "1");
     window.location.reload();
   });
 
@@ -108,12 +140,24 @@ document.addEventListener("DOMContentLoaded", () => {
     })
       .then((res) => res.json())
       .then(() => {
+        sessionStorage.setItem("celebrateGoal", "1");
         window.location.reload();
       });
   }
 
   function recordOpponentGoal() {
     fetch(`/${window.GAME_ID}/opponent-goal/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+    })
+      .then((res) => res.json())
+      .then(() => {
+        window.location.reload();
+      });
+  }
+
+  function recordUndo() {
+    fetch(`/${window.GAME_ID}/undo/`, {
       method: "POST",
       headers: { "X-CSRFToken": csrftoken },
     })

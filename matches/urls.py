@@ -19,4 +19,5 @@ urlpatterns = [
         views.record_assist,
         name="record_assist",
     ),
+    path("<int:pk>/undo/", views.undo_last_event, name="undo_last_event"),
 ]

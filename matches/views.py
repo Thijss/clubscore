@@ -99,3 +99,21 @@ def record_assist(request, pk, goal_id, player_id):
     except ValidationError as exc:
         return JsonResponse({"ok": False, "errors": exc.message_dict}, status=400)
     return JsonResponse({"ok": True, "player": player.name})
+
+
+@require_POST
+def undo_last_event(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    last_goal = game.goals.order_by("-created_at").first()
+    last_opponent_goal = game.opponentgoals.order_by("-created_at").first()
+
+    candidates = [obj for obj in (last_goal, last_opponent_goal) if obj is not None]
+    if candidates:
+        latest = max(candidates, key=lambda obj: obj.created_at)
+        latest.delete()
+
+    return JsonResponse({
+        "ok": True,
+        "goals_count": game.goals.count(),
+        "opponent_goals_count": game.opponentgoals.count(),
+    })

@@ -4,6 +4,8 @@
 {% block title %}{{ game }} - Futsal Scores{% endblock %}
 
 {% block content %}
+<div id="confetti-container" class="fixed inset-0 pointer-events-none overflow-hidden z-50"></div>
+
 <a
     href="{% url 'matches:home' %}"
     aria-label="Home"
@@ -24,6 +26,13 @@
         <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
         <span class="text-xl font-semibold text-slate-800">{{ game.opponent }}</span>
     </div>
+
+    {% if events %}
+    <button id="undo-btn"
+        class="mb-4 text-xs font-medium text-slate-400 hover:text-slate-600 transition inline-flex items-center gap-1">
+        &#8634; Undo last goal
+    </button>
+    {% endif %}
 
     <hr class="border-slate-200 mb-6">
 
@@ -100,6 +109,27 @@
 </div>
 
 {{ players|json_script:"players-data" }}
+<style>
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 14px;
+    opacity: 0.9;
+    animation: confetti-fall linear forwards;
+  }
+
+  @keyframes confetti-fall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(105vh) rotate(720deg);
+      opacity: 0.8;
+    }
+  }
+</style>
 <script>
   window.GAME_ID = {{ game.pk }};
 </script>
