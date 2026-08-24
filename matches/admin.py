@@ -1,12 +1,19 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from .models import Event, Game, Player
+from .models import Event, Game, Player, Team
+
+
+@admin.register(Team)
+class TeamAdmin(ModelAdmin):
+    list_display = ["name"]
+    search_fields = ["name"]
 
 
 @admin.register(Player)
 class PlayerAdmin(ModelAdmin):
-    list_display = ["name"]
+    list_display = ["name", "team"]
+    list_filter = ["team"]
     search_fields = ["name"]
 
 
