@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (undoBtn) {
     undoBtn.addEventListener("click", () => {
-      if (!confirm("Undo the last goal?")) return;
+      if (!confirm("Undo the last event?")) return;
       recordUndo();
     });
   }

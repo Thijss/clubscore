@@ -153,15 +153,12 @@ def record_half_time(request, pk):
 @require_POST
 def undo_last_event(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    last_scoring_event = (
-        game.events.filter(
-            event_type__in=[Event.EventType.GOAL, Event.EventType.OPPONENT_GOAL]
-        )
-        .order_by("-created_at")
-        .first()
-    )
-    if last_scoring_event:
-        last_scoring_event.delete()
+    last_event = game.events.order_by("-created_at").first()
+    if last_event:
+        if last_event.event_type == Event.EventType.ASSIST and last_event.goal_id:
+            last_event.goal.delete()
+        else:
+            last_event.delete()
 
     return JsonResponse({
         "ok": True,
