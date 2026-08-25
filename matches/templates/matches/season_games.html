@@ -1,0 +1,32 @@
+{% extends "matches/base.html" %}
+
+{% block title %}Season {{ season }} - Futsal Scores{% endblock %}
+
+{% block content %}
+<div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+    <h1 class="text-2xl font-bold text-sky-900 mb-1">Season {{ season }}</h1>
+    <p class="text-slate-500 mb-6">Matches played in this season.</p>
+
+    {% if games %}
+    <ul class="space-y-2">
+        {% for game in games %}
+        <li>
+            <a
+                href="{% url 'matches:match_detail' pk=game.pk %}"
+                class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50 transition"
+            >
+                <span class="font-medium text-slate-900">vs {{ game.opponent }}</span>
+                <span class="text-sm text-slate-500">{{ game.date }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-slate-400 text-sm">No matches recorded for this season yet.</p>
+    {% endif %}
+
+    <a href="{% url 'matches:home' %}" class="mt-6 inline-block text-sm text-sky-600 hover:text-sky-800 transition">
+        &larr; Back to home
+    </a>
+</div>
+{% endblock %}

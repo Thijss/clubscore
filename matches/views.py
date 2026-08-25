@@ -5,12 +5,33 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Event, Game, Player, Team
+from .models import Event, Game, Player, Season, Team
 
 
 @login_required
 def home(request):
-    return render(request, "matches/home.html")
+    today = timezone.now().date()
+    season = Season.for_date(today)
+    games = season.games.order_by("-date")
+    return render(request, "matches/home.html", {
+        "season": season,
+        "games": games,
+    })
+
+
+@login_required
+def new_match(request):
+    return render(request, "matches/new_match.html")
+
+
+@login_required
+def season_games(request, start_year):
+    season = get_object_or_404(Season, start_year=start_year)
+    games = season.games.order_by("-date")
+    return render(request, "matches/season_games.html", {
+        "season": season,
+        "games": games,
+    })
 
 
 @login_required
@@ -21,7 +42,7 @@ def start_match(request):
             today = timezone.now().date()
             game = Game.objects.create(opponent=opponent, date=today)
             return redirect("matches:match_detail", pk=game.pk)
-    return redirect("matches:home")
+    return redirect("matches:new_match")
 
 
 def _build_events(game):

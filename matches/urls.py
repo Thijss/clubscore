@@ -6,7 +6,9 @@ app_name = "matches"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("new/", views.new_match, name="new_match"),
     path("start/", views.start_match, name="start_match"),
+    path("season/<int:start_year>/", views.season_games, name="season_games"),
     path("<int:pk>/", views.match_detail, name="match_detail"),
     path("<int:pk>/goal/<int:player_id>/", views.record_goal, name="record_goal"),
     path(
