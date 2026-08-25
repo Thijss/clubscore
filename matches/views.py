@@ -12,7 +12,7 @@ from .models import Event, Game, Player, Season, Team
 def home(request):
     today = timezone.now().date()
     season = Season.for_date(today)
-    games = season.games.order_by("-date")
+    games = season.games.select_related("team").order_by("-date")
     return render(request, "matches/home.html", {
         "season": season,
         "games": games,
@@ -27,7 +27,7 @@ def new_match(request):
 @login_required
 def season_games(request, start_year):
     season = get_object_or_404(Season, start_year=start_year)
-    games = season.games.order_by("-date")
+    games = season.games.select_related("team").order_by("-date")
     return render(request, "matches/season_games.html", {
         "season": season,
         "games": games,

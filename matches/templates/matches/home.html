@@ -23,7 +23,7 @@
                 href="{% url 'matches:match_detail' pk=game.pk %}"
                 class="flex items-center justify-between rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50 transition"
             >
-                <span class="font-medium text-slate-900">vs {{ game.opponent }}</span>
+                <span class="font-medium text-slate-900">{{ game.team.name }} vs {{ game.opponent }}</span>
                 <span class="text-sm text-slate-500">{{ game.date }}</span>
             </a>
         </li>

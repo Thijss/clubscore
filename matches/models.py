@@ -47,16 +47,21 @@ class Game(models.Model):
     season = models.ForeignKey(
         Season, related_name="games", on_delete=models.PROTECT, blank=True
     )
+    team = models.ForeignKey(
+        Team, related_name="games", on_delete=models.CASCADE, blank=True
+    )
 
     class Meta:
         ordering = ["-date"]
 
     def __str__(self):
-        return f"vs {self.opponent} on {self.date}"
+        return f"{self.team.name} vs {self.opponent} on {self.date}"
 
     def save(self, *args, **kwargs):
         if not self.season_id:
             self.season = Season.for_date(self.date)
+        if not self.team_id:
+            self.team = Team.objects.first()
         super().save(*args, **kwargs)
 
 

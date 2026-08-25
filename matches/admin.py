@@ -35,10 +35,10 @@ class PlayerAdmin(ModelAdmin):
 
 @admin.register(Game)
 class GameAdmin(ModelAdmin):
-    list_display = ["opponent", "date", "season"]
-    list_filter = ["date", "season"]
+    list_display = ["opponent", "date", "season", "team"]
+    list_filter = ["date", "season", "team"]
     search_fields = ["opponent"]
-    autocomplete_fields = ["season"]
+    autocomplete_fields = ["season", "team"]
 
 
 @admin.register(GoalEvent)
