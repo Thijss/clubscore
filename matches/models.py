@@ -12,6 +12,24 @@ class Team(models.Model):
         return self.name
 
 
+class Season(models.Model):
+    start_year = models.IntegerField()
+    end_year = models.IntegerField()
+
+    class Meta:
+        ordering = ["-start_year"]
+
+    def __str__(self):
+        return f"{self.start_year}-{self.end_year}"
+
+    @classmethod
+    def for_date(cls, date):
+        """Return the season a given date falls into, assuming seasons run
+        from July through June (e.g. 24 July 2026 -> the 2026-2027 season)."""
+        start_year = date.year if date.month >= 7 else date.year - 1
+        return cls.objects.get(start_year=start_year)
+
+
 class Player(models.Model):
     name = models.CharField(max_length=100)
     team = models.ForeignKey(Team, related_name="players", on_delete=models.CASCADE)
@@ -26,12 +44,20 @@ class Player(models.Model):
 class Game(models.Model):
     opponent = models.CharField(max_length=100)
     date = models.DateField()
+    season = models.ForeignKey(
+        Season, related_name="games", on_delete=models.PROTECT, blank=True
+    )
 
     class Meta:
         ordering = ["-date"]
 
     def __str__(self):
         return f"vs {self.opponent} on {self.date}"
+
+    def save(self, *args, **kwargs):
+        if not self.season_id:
+            self.season = Season.for_date(self.date)
+        super().save(*args, **kwargs)
 
 
 class Event(models.Model):

@@ -9,6 +9,7 @@ from .models import (
     HalfTimeEvent,
     OpponentGoalEvent,
     Player,
+    Season,
     Team,
 )
 
@@ -17,6 +18,12 @@ from .models import (
 class TeamAdmin(ModelAdmin):
     list_display = ["name"]
     search_fields = ["name"]
+
+
+@admin.register(Season)
+class SeasonAdmin(ModelAdmin):
+    list_display = ["start_year", "end_year"]
+    search_fields = ["start_year", "end_year"]
 
 
 @admin.register(Player)
@@ -28,9 +35,10 @@ class PlayerAdmin(ModelAdmin):
 
 @admin.register(Game)
 class GameAdmin(ModelAdmin):
-    list_display = ["opponent", "date"]
-    list_filter = ["date"]
+    list_display = ["opponent", "date", "season"]
+    list_filter = ["date", "season"]
     search_fields = ["opponent"]
+    autocomplete_fields = ["season"]
 
 
 @admin.register(GoalEvent)
