@@ -39,6 +39,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const opponentGoalsCountEl = document.getElementById("opponent-goals-count");
   const undoBtn = document.getElementById("undo-btn");
   const halfTimeBtn = document.getElementById("half-time-btn");
+  const dateDisplay = document.getElementById("date-display");
+  const dateInput = document.getElementById("date-input");
   const csrftoken = getCookie("csrftoken");
 
   if (sessionStorage.getItem("celebrateGoal")) {
@@ -184,5 +186,44 @@ document.addEventListener("DOMContentLoaded", () => {
       .then(() => {
         window.location.reload();
       });
+  }
+
+  function updateDate(newDate) {
+    fetch(`/${window.GAME_ID}/date/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: `date=${encodeURIComponent(newDate)}`,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok) {
+          window.location.reload();
+        }
+      });
+  }
+
+  if (dateDisplay && dateInput) {
+    dateDisplay.addEventListener("click", () => {
+      dateDisplay.classList.add("hidden");
+      dateInput.classList.remove("hidden");
+      dateInput.focus();
+      if (dateInput.showPicker) {
+        dateInput.showPicker();
+      }
+    });
+
+    dateInput.addEventListener("change", () => {
+      if (dateInput.value) {
+        updateDate(dateInput.value);
+      }
+    });
+
+    dateInput.addEventListener("blur", () => {
+      dateInput.classList.add("hidden");
+      dateDisplay.classList.remove("hidden");
+    });
   }
 });

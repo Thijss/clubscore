@@ -17,7 +17,14 @@
 </a>
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
-    <p class="text-slate-500 mb-4">{{ game.date }}</p>
+    <p class="mb-4">
+        <button id="date-display" type="button"
+            class="text-slate-500 hover:text-sky-700 underline decoration-dotted transition">
+            {{ game.date }}
+        </button>
+        <input id="date-input" type="date" value="{{ game.date|date:'Y-m-d' }}"
+            class="hidden text-slate-500 border border-slate-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+    </p>
 
     <div id="scoreboard" class="flex items-center justify-center gap-3 mb-6">
         <span class="text-xl font-semibold text-slate-800">{{ team_name }}</span>

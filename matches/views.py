@@ -5,6 +5,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+import datetime
+
 from .models import Event, Game, Player, Season, Team
 
 
@@ -189,3 +191,20 @@ def undo_last_event(request, pk):
             event_type=Event.EventType.OPPONENT_GOAL
         ).count(),
     })
+
+
+@login_required
+@require_POST
+def update_game_date(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    new_date = request.POST.get("date", "").strip()
+    try:
+        parsed_date = datetime.date.fromisoformat(new_date)
+    except ValueError:
+        return JsonResponse(
+            {"ok": False, "errors": {"date": ["Enter a valid date."]}}, status=400
+        )
+    game.date = parsed_date
+    game.season = Season.for_date(parsed_date)
+    game.save()
+    return JsonResponse({"ok": True, "date": game.date.isoformat()})
