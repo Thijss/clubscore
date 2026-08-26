@@ -38,23 +38,23 @@
                 class="block rounded-lg border px-4 py-3 text-center transition {% if game.editable %}bg-amber-100 border-amber-200 hover:bg-amber-200{% else %}border-slate-200 hover:bg-slate-50{% endif %}"
             >
                 <span class="block text-xs mb-1 {% if game.editable %}text-amber-700{% else %}text-slate-500{% endif %}">{{ game.date }}</span>
-                <span class="flex items-center justify-center gap-3">
+                <span class="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
                     {% if game.home %}
-                    <span class="text-sm font-semibold {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.team.name }}</span>
-                    <span class="flex items-center gap-1.5">
+                    <span class="text-sm font-semibold text-right truncate {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.team.name }}</span>
+                    <span class="flex items-center justify-center gap-1.5">
                         <span class="text-xl font-bold text-emerald-600">{{ game.goals_count }}</span>
                         <span class="text-lg font-bold {% if game.editable %}text-amber-700{% else %}text-slate-400{% endif %}">-</span>
                         <span class="text-xl font-bold text-rose-600">{{ game.opponent_goals_count }}</span>
                     </span>
-                    <span class="text-sm font-semibold {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.opponent }}</span>
+                    <span class="text-sm font-semibold text-left truncate {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.opponent }}</span>
                     {% else %}
-                    <span class="text-sm font-semibold {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.opponent }}</span>
-                    <span class="flex items-center gap-1.5">
+                    <span class="text-sm font-semibold text-right truncate {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.opponent }}</span>
+                    <span class="flex items-center justify-center gap-1.5">
                         <span class="text-xl font-bold text-rose-600">{{ game.opponent_goals_count }}</span>
                         <span class="text-lg font-bold {% if game.editable %}text-amber-700{% else %}text-slate-400{% endif %}">-</span>
                         <span class="text-xl font-bold text-emerald-600">{{ game.goals_count }}</span>
                     </span>
-                    <span class="text-sm font-semibold {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.team.name }}</span>
+                    <span class="text-sm font-semibold text-left truncate {% if game.editable %}text-amber-900{% else %}text-slate-800{% endif %}">{{ game.team.name }}</span>
                     {% endif %}
                 </span>
             </a>

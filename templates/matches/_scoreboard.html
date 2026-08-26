@@ -1,15 +1,19 @@
-<div id="scoreboard" class="flex items-center justify-center gap-3 mb-6">
+<div id="scoreboard" class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-6">
     {% if game.home %}
-    <span class="text-xl font-semibold text-slate-800">{{ team_name }}</span>
-    <span id="goals-count" class="text-3xl font-bold text-emerald-600">{{ goals_count }}</span>
-    <span class="text-2xl font-bold text-slate-400">-</span>
-    <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
-    <span class="text-xl font-semibold text-slate-800">{{ game.opponent }}</span>
+    <span class="text-xl font-semibold text-slate-800 text-right truncate">{{ team_name }}</span>
+    <span class="flex items-center justify-center gap-3">
+        <span id="goals-count" class="text-3xl font-bold text-emerald-600">{{ goals_count }}</span>
+        <span class="text-2xl font-bold text-slate-400">-</span>
+        <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
+    </span>
+    <span class="text-xl font-semibold text-slate-800 text-left truncate">{{ game.opponent }}</span>
     {% else %}
-    <span class="text-xl font-semibold text-slate-800">{{ game.opponent }}</span>
-    <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
-    <span class="text-2xl font-bold text-slate-400">-</span>
-    <span id="goals-count" class="text-3xl font-bold text-emerald-600">{{ goals_count }}</span>
-    <span class="text-xl font-semibold text-slate-800">{{ team_name }}</span>
+    <span class="text-xl font-semibold text-slate-800 text-right truncate">{{ game.opponent }}</span>
+    <span class="flex items-center justify-center gap-3">
+        <span id="opponent-goals-count" class="text-3xl font-bold text-rose-600">{{ opponent_goals_count }}</span>
+        <span class="text-2xl font-bold text-slate-400">-</span>
+        <span id="goals-count" class="text-3xl font-bold text-emerald-600">{{ goals_count }}</span>
+    </span>
+    <span class="text-xl font-semibold text-slate-800 text-left truncate">{{ team_name }}</span>
     {% endif %}
 </div>
