@@ -37,7 +37,11 @@ class Season(models.Model):
 
 class Opponent(models.Model):
     name = models.CharField(max_length=100)
-    logo = models.ImageField(upload_to="opponent_logos/", blank=True, null=True)
+    logo = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Path relative to the static root, e.g. assets/team_logos/DES.png",
+    )
     teams = models.ManyToManyField(Team, related_name="opponents", blank=True)
     seasons = models.ManyToManyField(Season, related_name="opponents", blank=True)
 
