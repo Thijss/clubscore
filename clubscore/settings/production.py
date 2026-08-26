@@ -36,8 +36,9 @@ CSRF_TRUSTED_ORIGINS = env.list('DJANGO_CSRF_TRUSTED_ORIGINS', default=[])
 # Respect the X-Forwarded-Proto header set by most reverse proxies/load balancers.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# Extra cookie hardening beyond the *_COOKIE_SECURE flags above.
-CSRF_COOKIE_HTTPONLY = True
+# The app reads the CSRF token from document.cookie in its JavaScript fetch calls,
+# so this cookie must remain accessible to the browser.
+CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 
