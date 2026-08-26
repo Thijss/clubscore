@@ -510,6 +510,8 @@ def toggle_editable(request, pk):
         return _forbidden_response()
     game.editable = not game.editable
     game.save(update_fields=["editable"])
+    if not game.editable:
+        messages.success(request, "Match saved.")
     return JsonResponse({"ok": True, "editable": game.editable})
 
 

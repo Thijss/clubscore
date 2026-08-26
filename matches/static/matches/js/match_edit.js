@@ -335,7 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
       })
         .then((res) => res.json())
         .then(() => {
-          window.location.href = `/${window.GAME_ID}/`;
+          window.location.href = "/";
         });
     });
   }
