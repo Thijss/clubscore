@@ -1,0 +1,37 @@
+{% load static %}
+{% comment %}
+Generic centered scoreboard row: name [logo] [score] [logo] name.
+Names flex to fill remaining space so the logo+score block stays centered
+regardless of name length (both logo columns are equal fixed width).
+
+Expected context vars:
+  left_name, right_name                    - names to show on each side
+  left_logo, right_logo (optional)         - static-relative logo paths
+  left_score, right_score                  - scores to show on each side
+  left_score_id, right_score_id (optional) - element ids for JS hooks
+  name_class                               - classes applied to both name spans
+  logo_class (optional)                    - classes applied to both logo images
+  left_score_class, right_score_class      - classes applied to each score number
+  dash_class                               - classes applied to the dash
+  container_id (optional)                  - id on the outer grid container
+  container_class (optional)               - extra classes on the outer grid container
+{% endcomment %}
+<div {% if container_id %}id="{{ container_id }}"{% endif %} class="grid grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-2 {{ container_class }}">
+    <span class="text-right truncate {{ name_class }}">{{ left_name }}</span>
+    {% if left_logo %}
+        <img src="{% static left_logo %}" alt="{{ left_name }}" class="{{ logo_class|default:'h-8 w-8 object-contain' }}">
+    {% else %}
+        <span class="{{ logo_class|default:'h-8 w-8' }}"></span>
+    {% endif %}
+    <span class="flex items-center justify-center gap-3">
+        <span {% if left_score_id %}id="{{ left_score_id }}"{% endif %} class="{{ left_score_class }}">{{ left_score }}</span>
+        <span class="{{ dash_class }}">-</span>
+        <span {% if right_score_id %}id="{{ right_score_id }}"{% endif %} class="{{ right_score_class }}">{{ right_score }}</span>
+    </span>
+    {% if right_logo %}
+        <img src="{% static right_logo %}" alt="{{ right_name }}" class="{{ logo_class|default:'h-8 w-8 object-contain' }}">
+    {% else %}
+        <span class="{{ logo_class|default:'h-8 w-8' }}"></span>
+    {% endif %}
+    <span class="text-left truncate {{ name_class }}">{{ right_name }}</span>
+</div>

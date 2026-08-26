@@ -1,0 +1,5 @@
+{% if game.home %}
+    {% include "matches/_score_row.html" with left_name=game.team.name right_name=game.opponent.name left_logo="assets/DES.png" right_logo=game.opponent.logo left_score=game.goals_count right_score=game.opponent_goals_count name_class=name_class logo_class="h-8 w-8 object-contain" left_score_class="text-xl font-bold text-emerald-600" right_score_class="text-xl font-bold text-rose-600" dash_class=dash_class %}
+{% else %}
+    {% include "matches/_score_row.html" with left_name=game.opponent.name right_name=game.team.name left_logo=game.opponent.logo right_logo="assets/DES.png" left_score=game.opponent_goals_count right_score=game.goals_count name_class=name_class logo_class="h-8 w-8 object-contain" left_score_class="text-xl font-bold text-rose-600" right_score_class="text-xl font-bold text-emerald-600" dash_class=dash_class %}
+{% endif %}
