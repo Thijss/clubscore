@@ -11,16 +11,31 @@ import datetime
 from .models import Event, Game, Player, Season, Team, UserPreferences
 
 
+VIEW_TEAM_SESSION_KEY = "view_team_id"
+VIEW_SEASON_SESSION_KEY = "view_season_id"
+
+
+def _get_session_view_team(request):
+    team_id = request.session.get(VIEW_TEAM_SESSION_KEY)
+    return Team.objects.filter(pk=team_id).first() if team_id else None
+
+
+def _get_session_view_season(request):
+    season_id = request.session.get(VIEW_SEASON_SESSION_KEY)
+    return Season.objects.filter(pk=season_id).first() if season_id else None
+
+
 @login_required
 def home(request):
     preferences = UserPreferences.for_user(request.user)
-    season = preferences.view_season or Season.for_date(timezone.now().date())
+    view_team = _get_session_view_team(request)
+    season = _get_session_view_season(request) or Season.for_date(timezone.now().date())
     games = season.games.select_related("team").order_by("-date")
-    if preferences.view_team_id:
-        games = games.filter(team=preferences.view_team)
+    if view_team:
+        games = games.filter(team=view_team)
     return render(request, "matches/home.html", {
         "season": season,
-        "team": preferences.view_team,
+        "team": view_team,
         "games": games,
         "can_record_matches": bool(preferences.edit_team_id),
     })
@@ -40,22 +55,24 @@ def preferences_view(request):
     if request.method == "POST":
         view_team_id = request.POST.get("team")
         season_id = request.POST.get("season")
-        preferences.view_team = (
-            get_object_or_404(Team, pk=view_team_id) if view_team_id else None
+        request.session[VIEW_TEAM_SESSION_KEY] = (
+            get_object_or_404(Team, pk=view_team_id).pk if view_team_id else None
         )
-        preferences.view_season = (
-            get_object_or_404(Season, pk=season_id) if season_id else None
+        request.session[VIEW_SEASON_SESSION_KEY] = (
+            get_object_or_404(Season, pk=season_id).pk if season_id else None
         )
         if request.user.is_superuser:
             edit_team_id = request.POST.get("edit_team")
             preferences.edit_team = (
                 get_object_or_404(Team, pk=edit_team_id) if edit_team_id else None
             )
-        preferences.save()
+            preferences.save()
         messages.success(request, "Preferences saved.")
         return redirect("matches:home")
     return render(request, "matches/preferences.html", {
         "preferences": preferences,
+        "view_team_id": request.session.get(VIEW_TEAM_SESSION_KEY),
+        "view_season_id": request.session.get(VIEW_SEASON_SESSION_KEY),
         "teams": Team.objects.all(),
         "seasons": Season.objects.all(),
     })

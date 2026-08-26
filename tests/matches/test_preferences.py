@@ -42,8 +42,7 @@ class PreferencesMessageBannerTests(TestCase):
         self.assertEqual(messages[0].tags, "success")
         self.assertContains(response, "Preferences saved.")
 
-        preferences = UserPreferences.objects.get(user=self.user)
-        self.assertEqual(preferences.view_team, self.team)
+        self.assertEqual(self.client.session.get("view_team_id"), self.team.pk)
 
     def test_new_match_succeeds_once_team_preference_set(self):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)

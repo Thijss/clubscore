@@ -17,9 +17,9 @@
                 name="team"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             >
-                <option value="" {% if not preferences.view_team_id %}selected{% endif %}>No team selected</option>
+                <option value="" {% if not view_team_id %}selected{% endif %}>No team selected</option>
                 {% for team in teams %}
-                <option value="{{ team.pk }}" {% if preferences.view_team_id == team.pk %}selected{% endif %}>{{ team.name }}</option>
+                <option value="{{ team.pk }}" {% if view_team_id == team.pk %}selected{% endif %}>{{ team.name }}</option>
                 {% endfor %}
             </select>
         </div>
@@ -33,9 +33,9 @@
                 name="season"
                 class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             >
-                <option value="" {% if not preferences.view_season_id %}selected{% endif %}>Current season</option>
+                <option value="" {% if not view_season_id %}selected{% endif %}>Current season</option>
                 {% for season in seasons %}
-                <option value="{{ season.pk }}" {% if preferences.view_season_id == season.pk %}selected{% endif %}>{{ season }}</option>
+                <option value="{{ season.pk }}" {% if view_season_id == season.pk %}selected{% endif %}>{{ season }}</option>
                 {% endfor %}
             </select>
         </div>
