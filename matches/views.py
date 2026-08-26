@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
@@ -25,6 +26,7 @@ def home(request):
 def new_match(request):
     preferences = UserPreferences.for_user(request.user)
     if not preferences.team_id:
+        messages.warning(request, "Select a team preference before starting a match.")
         return redirect("matches:preferences")
     return render(request, "matches/new_match.html")
 
@@ -40,6 +42,7 @@ def preferences_view(request):
             get_object_or_404(Season, pk=season_id) if season_id else None
         )
         preferences.save()
+        messages.success(request, "Preferences saved.")
         return redirect("matches:home")
     return render(request, "matches/preferences.html", {
         "preferences": preferences,
@@ -65,6 +68,9 @@ def start_match(request):
         if opponent:
             preferences = UserPreferences.for_user(request.user)
             if not preferences.team_id:
+                messages.warning(
+                    request, "Select a team preference before starting a match."
+                )
                 return redirect("matches:preferences")
             today = timezone.now().date()
             game = Game.objects.create(
