@@ -89,10 +89,6 @@ def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
     players = list(Player.objects.values("id", "name"))
     team = Team.objects.first()
-    goals_count = game.events.filter(event_type=Event.EventType.GOAL).count()
-    opponent_goals_count = game.events.filter(
-        event_type=Event.EventType.OPPONENT_GOAL
-    ).count()
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
@@ -100,8 +96,8 @@ def match_detail(request, pk):
         "game": game,
         "players": players,
         "team_name": team.name if team else "Us",
-        "goals_count": goals_count,
-        "opponent_goals_count": opponent_goals_count,
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
         "half_time_added": half_time_added,
         "events": _build_events(game),
     })
@@ -119,10 +115,8 @@ def record_goal(request, pk, player_id):
         "ok": True,
         "goal_id": goal.id,
         "player": player.name,
-        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
-        "opponent_goals_count": game.events.filter(
-            event_type=Event.EventType.OPPONENT_GOAL
-        ).count(),
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
     })
 
 
@@ -133,10 +127,8 @@ def record_opponent_goal(request, pk):
     Event.objects.create(game=game, event_type=Event.EventType.OPPONENT_GOAL)
     return JsonResponse({
         "ok": True,
-        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
-        "opponent_goals_count": game.events.filter(
-            event_type=Event.EventType.OPPONENT_GOAL
-        ).count(),
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
     })
 
 
@@ -186,10 +178,8 @@ def undo_last_event(request, pk):
 
     return JsonResponse({
         "ok": True,
-        "goals_count": game.events.filter(event_type=Event.EventType.GOAL).count(),
-        "opponent_goals_count": game.events.filter(
-            event_type=Event.EventType.OPPONENT_GOAL
-        ).count(),
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
     })
 
 

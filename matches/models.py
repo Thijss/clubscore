@@ -57,6 +57,14 @@ class Game(models.Model):
     def __str__(self):
         return f"{self.team.name} vs {self.opponent} on {self.date}"
 
+    @property
+    def goals_count(self):
+        return self.events.filter(event_type=Event.EventType.GOAL).count()
+
+    @property
+    def opponent_goals_count(self):
+        return self.events.filter(event_type=Event.EventType.OPPONENT_GOAL).count()
+
     def save(self, *args, **kwargs):
         if not self.season_id:
             self.season = Season.for_date(self.date)
