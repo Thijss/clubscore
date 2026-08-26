@@ -52,16 +52,6 @@ def preferences_view(request):
 
 
 @login_required
-def season_games(request, start_year):
-    season = get_object_or_404(Season, start_year=start_year)
-    games = season.games.select_related("team").order_by("-date")
-    return render(request, "matches/season_games.html", {
-        "season": season,
-        "games": games,
-    })
-
-
-@login_required
 def start_match(request):
     if request.method == "POST":
         opponent = request.POST.get("opponent", "").strip()
