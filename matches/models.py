@@ -50,11 +50,18 @@ class UserPreferences(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, related_name="preferences", on_delete=models.CASCADE
     )
-    season = models.ForeignKey(
+    view_season = models.ForeignKey(
         Season, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
     )
-    team = models.ForeignKey(
+    view_team = models.ForeignKey(
         Team, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    edit_team = models.ForeignKey(
+        Team,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
     )
 
     def __str__(self):

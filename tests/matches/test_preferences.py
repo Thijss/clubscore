@@ -50,10 +50,10 @@ class PreferencesMessageBannerTests(TestCase):
         self.assertContains(response, "Preferences saved.")
 
         preferences = UserPreferences.objects.get(user=self.user)
-        self.assertEqual(preferences.team, self.team)
+        self.assertEqual(preferences.view_team, self.team)
 
     def test_new_match_succeeds_once_team_preference_set(self):
-        UserPreferences.objects.create(user=self.user, team=self.team)
+        UserPreferences.objects.create(user=self.user, edit_team=self.team)
 
         response = self.client.get(reverse("matches:new_match"))
 

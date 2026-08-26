@@ -35,13 +35,13 @@ def editor_required(view_func):
 @login_required
 def home(request):
     preferences = UserPreferences.for_user(request.user)
-    season = preferences.season or Season.for_date(timezone.now().date())
+    season = preferences.view_season or Season.for_date(timezone.now().date())
     games = season.games.select_related("team").order_by("-date")
-    if preferences.team_id:
-        games = games.filter(team=preferences.team)
+    if preferences.view_team_id:
+        games = games.filter(team=preferences.view_team)
     return render(request, "matches/home.html", {
         "season": season,
-        "team": preferences.team,
+        "team": preferences.view_team,
         "games": games,
         "can_record_matches": can_record_matches(request.user),
     })
@@ -51,7 +51,7 @@ def home(request):
 @editor_required
 def new_match(request):
     preferences = UserPreferences.for_user(request.user)
-    if not preferences.team_id:
+    if not preferences.edit_team_id:
         messages.warning(request, "Select a team preference before starting a match.")
         return redirect("matches:preferences")
     return render(request, "matches/new_match.html")
@@ -61,10 +61,12 @@ def new_match(request):
 def preferences_view(request):
     preferences = UserPreferences.for_user(request.user)
     if request.method == "POST":
-        team_id = request.POST.get("team")
+        view_team_id = request.POST.get("team")
         season_id = request.POST.get("season")
-        preferences.team = get_object_or_404(Team, pk=team_id) if team_id else None
-        preferences.season = (
+        preferences.view_team = (
+            get_object_or_404(Team, pk=view_team_id) if view_team_id else None
+        )
+        preferences.view_season = (
             get_object_or_404(Season, pk=season_id) if season_id else None
         )
         preferences.save()
@@ -84,14 +86,14 @@ def start_match(request):
         opponent = request.POST.get("opponent", "").strip()
         if opponent:
             preferences = UserPreferences.for_user(request.user)
-            if not preferences.team_id:
+            if not preferences.edit_team_id:
                 messages.warning(
                     request, "Select a team preference before starting a match."
                 )
                 return redirect("matches:preferences")
             today = timezone.now().date()
             game = Game.objects.create(
-                opponent=opponent, date=today, team=preferences.team
+                opponent=opponent, date=today, team=preferences.edit_team
             )
             return redirect("matches:match_detail", pk=game.pk)
     return redirect("matches:new_match")

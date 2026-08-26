@@ -44,10 +44,10 @@ class GameAdmin(ModelAdmin):
 
 @admin.register(UserPreferences)
 class UserPreferencesAdmin(ModelAdmin):
-    list_display = ["user", "season", "team"]
-    list_filter = ["season", "team"]
+    list_display = ["user", "view_season", "view_team", "edit_team"]
+    list_filter = ["view_season", "view_team", "edit_team"]
     search_fields = ["user__username"]
-    autocomplete_fields = ["season", "team"]
+    autocomplete_fields = ["view_season", "view_team", "edit_team"]
 
 
 @admin.register(GoalEvent)
