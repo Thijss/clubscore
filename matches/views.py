@@ -37,8 +37,11 @@ def home(request):
     preferences = UserPreferences.for_user(request.user)
     season = preferences.season or Season.for_date(timezone.now().date())
     games = season.games.select_related("team").order_by("-date")
+    if preferences.team_id:
+        games = games.filter(team=preferences.team)
     return render(request, "matches/home.html", {
         "season": season,
+        "team": preferences.team,
         "games": games,
         "can_record_matches": can_record_matches(request.user),
     })

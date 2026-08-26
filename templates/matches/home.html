@@ -6,8 +6,7 @@
 {% include "matches/menu.html" %}
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-    <div class="flex items-center justify-between mb-1">
-        <h1 class="text-2xl font-bold text-sky-900">Futsal Scores</h1>
+    <div class="flex items-center justify-end mb-1">
         {% if can_record_matches %}
         <a
             href="{% url 'matches:new_match' %}"
@@ -17,7 +16,6 @@
         </a>
         {% endif %}
     </div>
-    <p class="text-slate-500 mb-6">Season {{ season }}</p>
 
     {% if games %}
     <ul class="space-y-2">
@@ -40,4 +38,9 @@
     <p class="text-slate-400 text-sm">No matches recorded for this season yet.</p>
     {% endif %}
 </div>
+
+<p class="fixed bottom-4 left-4 text-sky-100 text-sm">
+    <span class="block">Season: {{ season }}</span>
+    {% if team %}<span class="block">Team: {{ team.name }}</span>{% endif %}
+</p>
 {% endblock %}
