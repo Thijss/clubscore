@@ -163,13 +163,3 @@ UNFOLD = {
         },
     },
 }
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': env('DJANGO_EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend'),
-    },
-}
