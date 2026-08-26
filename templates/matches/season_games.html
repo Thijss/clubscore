@@ -3,6 +3,8 @@
 {% block title %}Season {{ season }} - Futsal Scores{% endblock %}
 
 {% block content %}
+{% include "matches/menu.html" %}
+
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
     <h1 class="text-2xl font-bold text-sky-900 mb-1">Season {{ season }}</h1>
     <p class="text-slate-500 mb-6">Matches played in this season.</p>
@@ -24,9 +26,5 @@
     {% else %}
     <p class="text-slate-400 text-sm">No matches recorded for this season yet.</p>
     {% endif %}
-
-    <a href="{% url 'matches:home' %}" class="mt-6 inline-block text-sm text-sky-600 hover:text-sky-800 transition">
-        &larr; Back to home
-    </a>
 </div>
 {% endblock %}
