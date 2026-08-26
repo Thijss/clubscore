@@ -65,14 +65,19 @@ class EditableToggleTests(TestCase):
             reverse("matches:match_detail", kwargs={"pk": other_game.pk})
         )
 
-        self.assertNotContains(response, 'id="editable-toggle-btn"')
+        self.assertNotContains(response, 'id="lock-match-btn"')
+        self.assertNotContains(response, 'id="unlock-match-btn"')
 
     def test_toggle_editable_button_shown_with_edit_permission(self):
         response = self.client.get(
-            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk}),
+            follow=True,
         )
 
-        self.assertContains(response, 'id="editable-toggle-btn"')
+        self.assertRedirects(
+            response, reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+        self.assertContains(response, 'id="lock-match-btn"')
 
     def test_locked_match_hides_edit_controls(self):
         self.game.editable = False
@@ -88,7 +93,8 @@ class EditableToggleTests(TestCase):
 
     def test_editable_match_shows_edit_controls(self):
         response = self.client.get(
-            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk}),
+            follow=True,
         )
 
         self.assertContains(response, 'id="goal-btn"')
@@ -203,7 +209,8 @@ class EditableToggleTests(TestCase):
 
     def test_delete_match_button_shown_when_editable(self):
         response = self.client.get(
-            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk}),
+            follow=True,
         )
 
         self.assertContains(response, 'id="delete-match-btn"')
@@ -244,3 +251,60 @@ class RegularUserInProgressMatchTests(TestCase):
         response = self.client.get(reverse("matches:home"))
 
         self.assertContains(response, "bg-amber-100")
+
+
+class MatchEditAccessTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="tester", password="pass1234")
+        self.team = Team.objects.create(name="TestTeam")
+        UserPreferences.objects.create(user=self.user, edit_team=self.team)
+        self.client.login(username="tester", password="pass1234")
+        self.game = Game.objects.create(
+            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+        )
+
+    def test_match_edit_redirects_to_detail_without_permission(self):
+        other_team = Team.objects.create(name="OtherTeam")
+        other_game = Game.objects.create(
+            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+        )
+
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": other_game.pk})
+        )
+
+        self.assertRedirects(
+            response, reverse("matches:match_detail", kwargs={"pk": other_game.pk})
+        )
+
+    def test_match_edit_redirects_to_detail_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertRedirects(
+            response, reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+    def test_match_edit_renders_for_permitted_editable_match(self):
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="lock-match-btn"')
+        self.assertContains(response, 'id="goal-btn"')
+
+    def test_match_detail_shows_reopen_button_when_locked_and_permitted(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="unlock-match-btn"')

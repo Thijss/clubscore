@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from matches.models import Game, Season, Team
+from matches.models import Game, Season, Team, UserPreferences
 
 User = get_user_model()
 
@@ -13,6 +13,7 @@ class UpdateGameDateSeasonTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="tester", password="pass1234")
         self.team = Team.objects.create(name="TestTeam")
+        UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
             opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team

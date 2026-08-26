@@ -159,12 +159,33 @@ def match_detail(request, pk):
             request, "This match is still being edited. Check again later."
         )
         return redirect("matches:home")
+    can_edit_game = _can_edit_game(request, game)
+    if can_edit_game and game.editable:
+        return redirect("matches:match_edit", pk=game.pk)
+    team = game.team
+    return render(request, "matches/match_detail.html", {
+        "game": game,
+        "team_name": team.name if team else "Us",
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
+        "events": _build_events(game),
+        "can_edit_game": can_edit_game,
+    })
+
+
+@login_required
+def match_edit(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return redirect("matches:match_detail", pk=game.pk)
+    if not game.editable:
+        return redirect("matches:match_detail", pk=game.pk)
     team = game.team
     players = list(Player.objects.filter(team=team).values("id", "name"))
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
-    return render(request, "matches/match_detail.html", {
+    return render(request, "matches/match_edit.html", {
         "game": game,
         "players": players,
         "team_name": team.name if team else "Us",
@@ -172,7 +193,6 @@ def match_detail(request, pk):
         "opponent_goals_count": game.opponent_goals_count,
         "half_time_added": half_time_added,
         "events": _build_events(game),
-        "can_edit_game": _can_edit_game(request, game),
     })
 
 
@@ -180,6 +200,8 @@ def match_detail(request, pk):
 @require_POST
 def record_goal(request, pk, player_id):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     player = get_object_or_404(Player, pk=player_id)
@@ -199,6 +221,8 @@ def record_goal(request, pk, player_id):
 @require_POST
 def record_opponent_goal(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     Event.objects.create(game=game, event_type=Event.EventType.OPPONENT_GOAL)
@@ -213,6 +237,8 @@ def record_opponent_goal(request, pk):
 @require_POST
 def record_assist(request, pk, goal_id, player_id):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     goal = get_object_or_404(
@@ -235,6 +261,8 @@ def record_assist(request, pk, goal_id, player_id):
 @require_POST
 def record_half_time(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     if game.events.filter(event_type=Event.EventType.HALF_TIME).exists():
@@ -250,6 +278,8 @@ def record_half_time(request, pk):
 @require_POST
 def undo_last_event(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     last_event = game.events.order_by("-created_at").first()
@@ -270,6 +300,8 @@ def undo_last_event(request, pk):
 @require_POST
 def update_game_date(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     new_date = request.POST.get("date", "").strip()
@@ -300,6 +332,8 @@ def toggle_editable(request, pk):
 @require_POST
 def delete_match(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     if not game.editable:
         return _locked_response()
     game.delete()

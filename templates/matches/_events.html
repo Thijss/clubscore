@@ -1,0 +1,39 @@
+{% if events %}
+<div class="mt-8">
+    <h2 class="text-center text-sm font-semibold uppercase tracking-wide text-slate-500 mb-4">Events</h2>
+    <div class="flex flex-col">
+        {% for event in events %}
+        {% if event.side == "half_time" %}
+        <div class="flex items-center gap-3 py-3">
+            <hr class="flex-1 border-slate-300">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Half Time</span>
+            <hr class="flex-1 border-slate-300">
+        </div>
+        {% else %}
+        <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 py-1.5">
+            {% if event.side == "us" %}
+            <div class="text-right">
+                <span class="font-semibold text-slate-800">
+                    {{ event.player }} ({{ event.score_us }} - {{ event.score_opponent }})
+                </span>
+                {% if event.assist %}
+                <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>
+                {% endif %}
+            </div>
+            <div class="w-px bg-slate-200 self-stretch"></div>
+            <div></div>
+            {% else %}
+            <div></div>
+            <div class="w-px bg-slate-200 self-stretch"></div>
+            <div class="text-left">
+                <span class="font-semibold text-slate-800">
+                    ({{ event.score_us }} - {{ event.score_opponent }})
+                </span>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
