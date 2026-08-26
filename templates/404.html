@@ -1,0 +1,63 @@
+{% extends "matches/base.html" %}
+{% load static %}
+
+{% block title %}Page not found · D.E.S. Adamsnood{% endblock %}
+
+{% block content %}
+<style>
+  @keyframes float-card {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(255,255,255,0), 0 0 0 rgba(125,211,252,0); }
+    50% { box-shadow: 0 0 28px rgba(125, 211, 252, 0.35), 0 0 50px rgba(56, 189, 248, 0.18); }
+  }
+
+  .premium-404-card {
+    animation: float-card 5s ease-in-out infinite;
+  }
+
+  .premium-404-ring {
+    animation: pulse-glow 3.6s ease-in-out infinite;
+  }
+</style>
+
+<div class="relative w-full max-w-2xl px-4">
+    <div class="premium-404-ring absolute inset-8 -z-10 rounded-[3rem] border border-sky-200/30 bg-sky-200/10 blur-2xl"></div>
+
+    <div class="premium-404-card rounded-[2rem] border border-white/20 bg-white/10 p-6 text-center shadow-[0_30px_80px_rgba(8,47,73,0.45)] backdrop-blur-md sm:p-10">
+        <div class="mb-6 flex justify-center">
+            <div class="relative inline-flex items-center justify-center rounded-full border border-white/20 bg-white/10 p-4 shadow-[0_18px_50px_rgba(14,116,144,0.35)]">
+                <img
+                    src="{% static 'assets/DES.png' %}"
+                    alt="D.E.S. Adamsnood"
+                    class="h-24 w-auto sm:h-28"
+                >
+            </div>
+        </div>
+
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.38em] text-sky-100/85">404 Error</p>
+        <h1 class="text-4xl font-black tracking-tight text-white sm:text-6xl">Page not found.</h1>
+        <p class="mx-auto mt-4 max-w-lg text-base text-sky-100/90 sm:text-lg">
+            Let's get you back to the action.
+        </p>
+
+        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a
+                href="{% url 'matches:home' %}"
+                class="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-base font-semibold text-sky-900 shadow-[0_12px_24px_rgba(255,255,255,0.25)] transition duration-200 hover:-translate-y-0.5 hover:bg-sky-50"
+            >
+                Back to home
+            </a>
+            <a
+                href="{% url 'matches:leaderboard_goals' %}"
+                class="inline-flex items-center justify-center rounded-full border border-white/35 bg-sky-800/25 px-6 py-3 text-base font-semibold text-white transition duration-200 hover:bg-sky-700/30"
+            >
+                View leaderboards
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

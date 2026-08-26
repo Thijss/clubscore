@@ -19,6 +19,11 @@ from .common import (
 )
 
 
+def page_not_found(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
+    """Render a branded 404 page that matches the site aesthetic."""
+    return render(request, "404.html", status=404)
+
+
 def home(request: HttpRequest) -> HttpResponse:
     preferences = get_preferences(request)
     view_team = get_session_view_team(request)

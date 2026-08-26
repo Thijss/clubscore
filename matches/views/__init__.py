@@ -35,6 +35,7 @@ from .pages import (
     leaderboard_assists,
     leaderboard_goals,
     new_match,
+    page_not_found,
     preferences_view,
     start_match,
 )
@@ -52,6 +53,7 @@ __all__ = [
     "match_detail",
     "match_edit",
     "new_match",
+    "page_not_found",
     "preferences_view",
     "record_assist",
     "record_goal",
