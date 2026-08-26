@@ -145,6 +145,13 @@ def _forbidden_response():
     )
 
 
+def _not_in_squad_response():
+    return JsonResponse(
+        {"ok": False, "errors": {"__all__": ["This player is not part of the match squad."]}},
+        status=400,
+    )
+
+
 def _can_edit_game(request, game):
     preferences = UserPreferences.for_user(request.user)
     return preferences.edit_team_id is not None and preferences.edit_team_id == game.team_id
@@ -181,13 +188,15 @@ def match_edit(request, pk):
     if not game.editable:
         return redirect("matches:match_detail", pk=game.pk)
     team = game.team
-    players = list(Player.objects.filter(team=team).values("id", "name"))
+    players = list(game.players.values("id", "name"))
+    team_players = list(Player.objects.filter(team=team).values("id", "name"))
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
     return render(request, "matches/match_edit.html", {
         "game": game,
         "players": players,
+        "team_players": team_players,
         "team_name": team.name if team else "Us",
         "goals_count": game.goals_count,
         "opponent_goals_count": game.opponent_goals_count,
@@ -205,6 +214,8 @@ def record_goal(request, pk, player_id):
     if not game.editable:
         return _locked_response()
     player = get_object_or_404(Player, pk=player_id)
+    if not game.players.filter(pk=player.pk).exists():
+        return _not_in_squad_response()
     goal = Event.objects.create(
         game=game, event_type=Event.EventType.GOAL, player=player
     )
@@ -245,6 +256,8 @@ def record_assist(request, pk, goal_id, player_id):
         Event, pk=goal_id, game=game, event_type=Event.EventType.GOAL
     )
     player = get_object_or_404(Player, pk=player_id)
+    if not game.players.filter(pk=player.pk).exists():
+        return _not_in_squad_response()
     try:
         Event.objects.create(
             game=game,
@@ -315,6 +328,50 @@ def update_game_date(request, pk):
     game.season = Season.for_date(parsed_date)
     game.save()
     return JsonResponse({"ok": True, "date": game.date.isoformat()})
+
+
+@login_required
+@require_POST
+def update_match_players(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
+    if not game.editable:
+        return _locked_response()
+
+    submitted_ids = request.POST.getlist("player_ids")
+    selected_players = list(
+        Player.objects.filter(pk__in=submitted_ids, team=game.team)
+    )
+    selected_ids = {player.pk for player in selected_players}
+
+    removed_players = game.players.exclude(pk__in=selected_ids)
+    blocked_names = [
+        player.name
+        for player in removed_players
+        if Event.objects.filter(game=game, player=player).exists()
+    ]
+    if blocked_names:
+        return JsonResponse(
+            {
+                "ok": False,
+                "errors": {
+                    "__all__": [
+                        "Cannot remove {} from the squad: they already have "
+                        "recorded events in this match.".format(
+                            ", ".join(blocked_names)
+                        )
+                    ]
+                },
+            },
+            status=400,
+        )
+
+    game.players.set(selected_players)
+    return JsonResponse({
+        "ok": True,
+        "players": list(game.players.values("id", "name")),
+    })
 
 
 @login_required

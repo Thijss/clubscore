@@ -72,6 +72,23 @@
             class="w-full mt-3 rounded-lg bg-slate-500 px-4 py-3 font-semibold text-white transition hover:bg-slate-600 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed">
             Half Time
         </button>
+
+        <button id="manage-squad-btn"
+            class="w-full mt-3 rounded-lg bg-white border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
+            Manage Squad
+        </button>
+    </div>
+
+    <div id="squad-panel" class="hidden">
+        <button id="squad-back-btn"
+            class="mb-3 inline-flex items-center gap-1 text-slate-500 font-medium hover:text-slate-700 transition">
+            &larr; Back
+        </button>
+        <div id="squad-buttons" class="grid grid-cols-2 gap-2 mb-4"></div>
+        <button id="squad-save-btn"
+            class="w-full rounded-lg bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700">
+            Save
+        </button>
     </div>
 
     <div id="player-buttons-wrapper" class="hidden">
@@ -105,6 +122,7 @@
 </div>
 
 {{ players|json_script:"players-data" }}
+{{ team_players|json_script:"team-players-data" }}
 <style>
   .confetti-piece {
     position: absolute;

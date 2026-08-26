@@ -40,6 +40,7 @@ class GameAdmin(ModelAdmin):
     list_filter = ["date", "season", "team", "home"]
     search_fields = ["opponent"]
     autocomplete_fields = ["season", "team"]
+    filter_horizontal = ["players"]
 
 
 @admin.register(UserPreferences)

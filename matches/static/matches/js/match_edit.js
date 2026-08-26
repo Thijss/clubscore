@@ -23,6 +23,9 @@ function celebrateGoal() {
 
 document.addEventListener("DOMContentLoaded", () => {
   const players = JSON.parse(document.getElementById("players-data").textContent);
+  const teamPlayers = JSON.parse(
+    document.getElementById("team-players-data").textContent
+  );
   const matchInfo = document.getElementById("match-info");
   const goalBtn = document.getElementById("goal-btn");
   const opponentGoalBtn = document.getElementById("opponent-goal-btn");
@@ -44,6 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const lockMatchBtn = document.getElementById("lock-match-btn");
   const toggleHomeBtn = document.getElementById("toggle-home-btn");
   const deleteMatchBtn = document.getElementById("delete-match-btn");
+  const manageSquadBtn = document.getElementById("manage-squad-btn");
+  const squadPanel = document.getElementById("squad-panel");
+  const squadButtons = document.getElementById("squad-buttons");
+  const squadBackBtn = document.getElementById("squad-back-btn");
+  const squadSaveBtn = document.getElementById("squad-save-btn");
   const csrftoken = getCookie("csrftoken");
 
   if (sessionStorage.getItem("celebrateGoal")) {
@@ -53,12 +61,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentGoalId = null;
   let scorerId = null;
+  let selectedSquadIds = new Set();
 
   function hideAll() {
     matchInfo.classList.add("hidden");
     panelWrapper.classList.add("hidden");
     assistChoice.classList.add("hidden");
     assistPanelWrapper.classList.add("hidden");
+    squadPanel.classList.add("hidden");
   }
 
   function reset() {
@@ -85,10 +95,37 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 
+  function squadButtonClass(isSelected) {
+    return isSelected
+      ? "rounded-lg bg-white border border-sky-400 px-3 py-2 font-medium text-slate-800 shadow-sm transition"
+      : "rounded-lg bg-slate-200 border border-slate-200 px-3 py-2 font-medium text-slate-400 transition";
+  }
+
+  function buildSquadButtons() {
+    squadButtons.innerHTML = "";
+    teamPlayers.forEach((player) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = player.name;
+      btn.className = squadButtonClass(selectedSquadIds.has(player.id));
+      btn.addEventListener("click", () => {
+        if (selectedSquadIds.has(player.id)) {
+          selectedSquadIds.delete(player.id);
+        } else {
+          selectedSquadIds.add(player.id);
+        }
+        btn.className = squadButtonClass(selectedSquadIds.has(player.id));
+      });
+      squadButtons.appendChild(btn);
+    });
+  }
+
   // Build the initial scorer buttons once, up front (no extra request needed).
   buildPlayerButtons(panel, null, (player) => recordGoal(player));
 
   goalBtn?.addEventListener("click", () => {
+    // Rebuild in case the squad was updated since the last render.
+    buildPlayerButtons(panel, null, (player) => recordGoal(player));
     hideAll();
     panelWrapper.classList.remove("hidden");
   });
@@ -114,6 +151,21 @@ document.addEventListener("DOMContentLoaded", () => {
       recordHalfTime();
     });
   }
+
+  manageSquadBtn?.addEventListener("click", () => {
+    selectedSquadIds = new Set(players.map((player) => player.id));
+    buildSquadButtons();
+    hideAll();
+    squadPanel.classList.remove("hidden");
+  });
+
+  squadBackBtn?.addEventListener("click", () => {
+    reset();
+  });
+
+  squadSaveBtn?.addEventListener("click", () => {
+    recordSquadUpdate();
+  });
 
   assistBtn.addEventListener("click", () => {
     hideAll();
@@ -188,6 +240,40 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((res) => res.json())
       .then(() => {
         window.location.reload();
+      });
+  }
+
+  function recordSquadUpdate() {
+    const params = new URLSearchParams();
+    selectedSquadIds.forEach((id) => params.append("player_ids", id));
+
+    fetch(`/${window.GAME_ID}/players/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    })
+      .then((res) =>
+        res
+          .json()
+          .catch(() => ({
+            ok: false,
+            errors: { __all__: ["Unexpected server error."] },
+          }))
+      )
+      .then((data) => {
+        if (data.ok) {
+          players.length = 0;
+          players.push(...data.players);
+          reset();
+        } else {
+          const message =
+            (data.errors && data.errors.__all__ && data.errors.__all__[0]) ||
+            "Could not update the squad.";
+          alert(message);
+        }
       });
   }
 
