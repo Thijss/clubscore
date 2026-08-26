@@ -52,7 +52,7 @@ def match_detail(request: HttpRequest, pk: int) -> HttpResponse:
     preferences = get_preferences(request)
     if game.editable and not preferences.edit_team_id:
         messages.warning(
-            request, "This match is still being edited. Check again later."
+            request, "That match is still being edited. Check again later."
         )
         return redirect("matches:home")
     is_editable_by_user = can_edit_game(request, game)
