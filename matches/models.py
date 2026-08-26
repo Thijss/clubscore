@@ -230,7 +230,7 @@ class HalfTimeEventManager(models.Manager["Event"]):
 
 
 class GoalEvent(Event):
-    objects = GoalEventManager()
+    objects = GoalEventManager()  # pyrefly: ignore [bad-assignment]  # complex
 
     class Meta:
         proxy = True
@@ -239,7 +239,7 @@ class GoalEvent(Event):
 
 
 class AssistEvent(Event):
-    objects = AssistEventManager()
+    objects = AssistEventManager()  # pyrefly: ignore [bad-assignment]  # complex
 
     class Meta:
         proxy = True
@@ -248,7 +248,7 @@ class AssistEvent(Event):
 
 
 class OpponentGoalEvent(Event):
-    objects = OpponentGoalEventManager()
+    objects = OpponentGoalEventManager()  # pyrefly: ignore [bad-assignment]  # complex
 
     class Meta:
         proxy = True
@@ -257,7 +257,7 @@ class OpponentGoalEvent(Event):
 
 
 class HalfTimeEvent(Event):
-    objects = HalfTimeEventManager()
+    objects = HalfTimeEventManager()  # pyrefly: ignore [bad-assignment]  # complex
 
     class Meta:
         proxy = True

@@ -6,7 +6,7 @@ import datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 
@@ -21,7 +21,7 @@ from .common import (
 
 @login_required
 @require_POST
-def record_goal(request, pk, player_id):
+def record_goal(request: HttpRequest, pk: int, player_id: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -44,7 +44,7 @@ def record_goal(request, pk, player_id):
 
 @login_required
 @require_POST
-def record_opponent_goal(request, pk):
+def record_opponent_goal(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -60,7 +60,7 @@ def record_opponent_goal(request, pk):
 
 @login_required
 @require_POST
-def record_assist(request, pk, goal_id, player_id):
+def record_assist(request: HttpRequest, pk: int, goal_id: int, player_id: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -86,7 +86,7 @@ def record_assist(request, pk, goal_id, player_id):
 
 @login_required
 @require_POST
-def record_half_time(request, pk):
+def record_half_time(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -104,7 +104,7 @@ def record_half_time(request, pk):
 
 @login_required
 @require_POST
-def undo_last_event(request, pk):
+def undo_last_event(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -127,7 +127,7 @@ def undo_last_event(request, pk):
 
 @login_required
 @require_POST
-def update_game_date(request, pk):
+def update_game_date(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -148,7 +148,7 @@ def update_game_date(request, pk):
 
 @login_required
 @require_POST
-def update_match_players(request, pk):
+def update_match_players(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -192,7 +192,7 @@ def update_match_players(request, pk):
 
 @login_required
 @require_POST
-def toggle_editable(request, pk):
+def toggle_editable(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -205,7 +205,7 @@ def toggle_editable(request, pk):
 
 @login_required
 @require_POST
-def toggle_home_away(request, pk):
+def toggle_home_away(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()
@@ -218,7 +218,7 @@ def toggle_home_away(request, pk):
 
 @login_required
 @require_POST
-def delete_match(request, pk):
+def delete_match(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return forbidden_response()

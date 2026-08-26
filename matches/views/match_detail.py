@@ -2,14 +2,16 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from ..models import Event, Game, Player
 from .common import can_edit_game, get_preferences
 
 
-def _build_events(game):
+def _build_events(game: Game) -> list[dict[str, str | int | None]]:
     combined = list(
+        # pyrefly: ignore [missing-attribute]
         game.events.filter(
             event_type__in=[
                 Event.EventType.GOAL,
@@ -45,7 +47,7 @@ def _build_events(game):
     return events
 
 
-def match_detail(request, pk):
+def match_detail(request: HttpRequest, pk: int) -> HttpResponse:
     game = get_object_or_404(Game, pk=pk)
     preferences = get_preferences(request)
     if game.editable and not preferences.edit_team_id:
@@ -68,7 +70,7 @@ def match_detail(request, pk):
 
 
 @login_required
-def match_edit(request, pk):
+def match_edit(request: HttpRequest, pk: int) -> HttpResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):
         return redirect("matches:match_detail", pk=game.pk)

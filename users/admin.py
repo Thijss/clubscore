@@ -11,6 +11,7 @@ admin.site.unregister(Group)
 
 
 @admin.register(User)
+# pyrefly: ignore [implicit-any-type-argument]  # complex
 class UserAdmin(BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm

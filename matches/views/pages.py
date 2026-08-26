@@ -1,8 +1,11 @@
 """Top-level pages: home, leaderboards, new match, preferences."""
 
+from typing import Any
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, QuerySet
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -16,7 +19,7 @@ from .common import (
 )
 
 
-def home(request):
+def home(request: HttpRequest) -> HttpResponse:
     preferences = get_preferences(request)
     view_team = get_session_view_team(request)
     season = get_session_view_season(request) or Season.for_date(timezone.now().date())
@@ -30,7 +33,7 @@ def home(request):
     })
 
 
-def _leaderboard_context(request):
+def _leaderboard_context(request: HttpRequest) -> dict[str, Any]:
     """Shared season/team scoping for leaderboard pages."""
     view_team = get_session_view_team(request)
     all_time = request.GET.get("all_time") == "1"
@@ -44,7 +47,7 @@ def _leaderboard_context(request):
     }
 
 
-def _annotate_ranks(rankings):
+def _annotate_ranks(rankings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Dense ranking: ties share a rank, next distinct rank is the previous
     rank + 1 (no gaps), e.g. 1, 1, 2. Also computes each row's percent
     relative to the top total."""
@@ -59,7 +62,7 @@ def _annotate_ranks(rankings):
     return rankings
 
 
-def _podium_groups(rankings):
+def _podium_groups(rankings: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
     """Group rows into 3 fixed podium slots keyed by rank value (1/2/3).
     A slot is an empty list if no player holds that rank (only possible
     when there are fewer than 3 distinct score groups overall)."""
@@ -69,7 +72,7 @@ def _podium_groups(rankings):
     ]
 
 
-def _rank_events(events):
+def _rank_events(events: QuerySet[Event]) -> list[dict[str, Any]]:
     """Rank players by event count, returning rank/percent-annotated rows."""
     rankings = list(
         events.values("player__id", "player__name", "player__team__name")
@@ -79,7 +82,7 @@ def _rank_events(events):
     return _annotate_ranks(rankings)
 
 
-def _add_podium_context(context, rankings):
+def _add_podium_context(context: dict[str, Any], rankings: list[dict[str, Any]]) -> dict[str, Any]:
     podium_gold, podium_silver, podium_bronze = _podium_groups(rankings)
     context.update({
         "rankings": rankings,
@@ -91,7 +94,7 @@ def _add_podium_context(context, rankings):
     return context
 
 
-def leaderboard_goals(request):
+def leaderboard_goals(request: HttpRequest) -> HttpResponse:
     context = _leaderboard_context(request)
     events = Event.objects.filter(event_type=Event.EventType.GOAL)
     if context["season"]:
@@ -104,7 +107,7 @@ def leaderboard_goals(request):
     return render(request, "matches/leaderboard_goals.html", context)
 
 
-def leaderboard_assists(request):
+def leaderboard_assists(request: HttpRequest) -> HttpResponse:
     context = _leaderboard_context(request)
     events = Event.objects.filter(event_type=Event.EventType.ASSIST)
     if context["season"]:
@@ -117,7 +120,7 @@ def leaderboard_assists(request):
     return render(request, "matches/leaderboard_assists.html", context)
 
 
-def leaderboard_appearances(request):
+def leaderboard_appearances(request: HttpRequest) -> HttpResponse:
     context = _leaderboard_context(request)
     games = Game.objects.all()
     if context["season"]:
@@ -143,7 +146,7 @@ def leaderboard_appearances(request):
 
 
 @login_required
-def new_match(request):
+def new_match(request: HttpRequest) -> HttpResponse:
     preferences = UserPreferences.for_user(request.user)
     if not preferences.edit_team_id:
         return redirect("matches:home")
@@ -153,7 +156,7 @@ def new_match(request):
     )
 
 
-def preferences_view(request):
+def preferences_view(request: HttpRequest) -> HttpResponse:
     preferences = get_preferences(request)
     if request.method == "POST":
         view_team_id = request.POST.get("team")
@@ -164,7 +167,7 @@ def preferences_view(request):
         request.session[VIEW_SEASON_SESSION_KEY] = (
             get_object_or_404(Season, pk=season_id).pk if season_id else None
         )
-        if request.user.is_superuser:
+        if request.user.is_superuser:  # pyrefly: ignore [missing-attribute]
             edit_team_id = request.POST.get("edit_team")
             preferences.edit_team = (
                 get_object_or_404(Team, pk=edit_team_id) if edit_team_id else None
@@ -182,7 +185,7 @@ def preferences_view(request):
 
 
 @login_required
-def start_match(request):
+def start_match(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         opponent_id = request.POST.get("opponent", "").strip()
         if opponent_id:
