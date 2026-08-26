@@ -8,12 +8,14 @@
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
     <div class="flex items-center justify-between mb-1">
         <h1 class="text-2xl font-bold text-sky-900">Futsal Scores</h1>
+        {% if can_record_matches %}
         <a
             href="{% url 'matches:new_match' %}"
             class="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
         >
             New match
         </a>
+        {% endif %}
     </div>
     <p class="text-slate-500 mb-6">Season {{ season }}</p>
 

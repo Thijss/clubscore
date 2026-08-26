@@ -1,14 +1,35 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import JsonResponse
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 import datetime
+import functools
 
 from .models import Event, Game, Player, Season, Team, UserPreferences
+
+
+def can_record_matches(user):
+    return (
+        user.is_superuser
+        or user.is_staff
+        or user.groups.filter(name="editors").exists()
+    )
+
+
+def editor_required(view_func):
+    @functools.wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not can_record_matches(request.user):
+            return HttpResponseForbidden(
+                "You do not have permission to record matches."
+            )
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
 
 
 @login_required
@@ -19,10 +40,12 @@ def home(request):
     return render(request, "matches/home.html", {
         "season": season,
         "games": games,
+        "can_record_matches": can_record_matches(request.user),
     })
 
 
 @login_required
+@editor_required
 def new_match(request):
     preferences = UserPreferences.for_user(request.user)
     if not preferences.team_id:
@@ -52,6 +75,7 @@ def preferences_view(request):
 
 
 @login_required
+@editor_required
 def start_match(request):
     if request.method == "POST":
         opponent = request.POST.get("opponent", "").strip()

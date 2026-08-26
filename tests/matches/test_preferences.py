@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
@@ -10,6 +11,7 @@ User = get_user_model()
 class PreferencesMessageBannerTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="tester", password="pass1234")
+        self.user.groups.add(Group.objects.get(name="editors"))
         self.team = Team.objects.create(name="TestTeam")
         self.client.login(username="tester", password="pass1234")
 
