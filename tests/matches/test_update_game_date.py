@@ -54,3 +54,17 @@ class UpdateGameDateSeasonTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.game.refresh_from_db()
         self.assertEqual(self.game.season, original_season)
+
+    def test_date_with_no_existing_season_creates_one_on_the_fly(self):
+        self.assertFalse(Season.objects.filter(start_year=2099).exists())
+
+        response = self.client.post(
+            reverse("matches:update_game_date", kwargs={"pk": self.game.pk}),
+            {"date": "2099-08-01"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.game.refresh_from_db()
+        new_season = Season.objects.get(start_year=2099)
+        self.assertEqual(new_season.end_year, 2100)
+        self.assertEqual(self.game.season, new_season)

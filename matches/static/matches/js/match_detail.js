@@ -197,10 +197,21 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       body: `date=${encodeURIComponent(newDate)}`,
     })
-      .then((res) => res.json())
+      .then((res) =>
+        res
+          .json()
+          .catch(() => ({ ok: false, errors: { date: ["Unexpected server error."] } }))
+      )
       .then((data) => {
         if (data.ok) {
           window.location.reload();
+        } else {
+          const message =
+            (data.errors && data.errors.date && data.errors.date[0]) ||
+            "Could not update the date.";
+          alert(message);
+          dateInput.classList.add("hidden");
+          dateDisplay.classList.remove("hidden");
         }
       });
   }

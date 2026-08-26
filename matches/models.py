@@ -26,9 +26,13 @@ class Season(models.Model):
     @classmethod
     def for_date(cls, date):
         """Return the season a given date falls into, assuming seasons run
-        from July through June (e.g. 24 July 2026 -> the 2026-2027 season)."""
+        from July through June (e.g. 24 July 2026 -> the 2026-2027 season).
+        Creates the season on the fly if it doesn't exist yet."""
         start_year = date.year if date.month >= 7 else date.year - 1
-        return cls.objects.get(start_year=start_year)
+        season, _ = cls.objects.get_or_create(
+            start_year=start_year, defaults={"end_year": start_year + 1}
+        )
+        return season
 
 
 class Player(models.Model):
