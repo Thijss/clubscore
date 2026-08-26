@@ -35,6 +35,7 @@ def home(request):
     preferences = _get_preferences(request)
     view_team = _get_session_view_team(request)
     season = _get_session_view_season(request) or Season.for_date(timezone.now().date())
+    # pyrefly: ignore [missing-attribute]
     games = season.games.select_related("team").order_by("-date")
     if view_team:
         games = games.filter(team=view_team)
@@ -235,7 +236,7 @@ def _build_events(game):
         .order_by("created_at")
     )
 
-    events = []
+    events: list[dict[str, str | int | None]] = []
     score_us = 0
     score_opponent = 0
     for obj in combined:
@@ -317,6 +318,7 @@ def match_edit(request, pk):
     team = game.team
     players = list(game.players.values("id", "name"))
     team_players = list(Player.objects.filter(team=team).values("id", "name"))
+    # pyrefly: ignore [missing-attribute]
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
@@ -405,6 +407,7 @@ def record_half_time(request, pk):
         return _forbidden_response()
     if not game.editable:
         return _locked_response()
+    # pyrefly: ignore [missing-attribute]
     if game.events.filter(event_type=Event.EventType.HALF_TIME).exists():
         return JsonResponse(
             {"ok": False, "errors": {"__all__": ["Half time has already been added."]}},
@@ -422,6 +425,7 @@ def undo_last_event(request, pk):
         return _forbidden_response()
     if not game.editable:
         return _locked_response()
+    # pyrefly: ignore [missing-attribute]
     last_event = game.events.order_by("-created_at").first()
     if last_event:
         if last_event.event_type == Event.EventType.ASSIST and last_event.goal_id:

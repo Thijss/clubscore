@@ -18,55 +18,55 @@ from .models import (
 
 @admin.register(Team)
 class TeamAdmin(ModelAdmin):
-    list_display = ["name"]
-    search_fields = ["name"]
+    list_display = ("name",)
+    search_fields = ("name",)
 
 
 @admin.register(Opponent)
 class OpponentAdmin(ModelAdmin):
-    list_display = ["name", "short_name", "logo"]
-    list_filter = ["seasons", "teams"]
-    search_fields = ["name"]
-    filter_horizontal = ["teams", "seasons"]
+    list_display = ("name", "short_name", "logo")
+    list_filter = ("seasons", "teams")
+    search_fields = ("name",)
+    filter_horizontal = ("teams", "seasons")
 
 
 @admin.register(Season)
 class SeasonAdmin(ModelAdmin):
-    list_display = ["start_year", "end_year"]
-    search_fields = ["start_year", "end_year"]
+    list_display = ("start_year", "end_year")
+    search_fields = ("start_year", "end_year")
 
 
 @admin.register(Player)
 class PlayerAdmin(ModelAdmin):
-    list_display = ["name", "team"]
-    list_filter = ["team"]
-    search_fields = ["name"]
+    list_display = ("name", "team")
+    list_filter = ("team",)
+    search_fields = ("name",)
 
 
 @admin.register(Game)
 class GameAdmin(ModelAdmin):
-    list_display = ["opponent", "date", "season", "team", "home"]
-    list_filter = ["date", "season", "team", "home"]
-    search_fields = ["opponent__name"]
-    autocomplete_fields = ["season", "team", "opponent"]
-    filter_horizontal = ["players"]
+    list_display = ("opponent", "date", "season", "team", "home")
+    list_filter = ("date", "season", "team", "home")
+    search_fields = ("opponent__name",)
+    autocomplete_fields = ("season", "team", "opponent")
+    filter_horizontal = ("players",)
 
 
 @admin.register(UserPreferences)
 class UserPreferencesAdmin(ModelAdmin):
-    list_display = ["user", "edit_team"]
-    list_filter = ["edit_team"]
-    search_fields = ["user__username"]
-    autocomplete_fields = ["edit_team"]
+    list_display = ("user", "edit_team")
+    list_filter = ("edit_team",)
+    search_fields = ("user__username",)
+    autocomplete_fields = ("edit_team",)
 
 
 @admin.register(GoalEvent)
 class GoalEventAdmin(ModelAdmin):
-    list_display = ["game", "player", "assist_player", "created_at"]
-    list_filter = ["game"]
-    search_fields = ["player__name", "game__opponent"]
-    autocomplete_fields = ["game", "player"]
-    exclude = ["event_type", "goal"]
+    list_display = ("game", "player", "assist_player", "created_at")
+    list_filter = ("game",)
+    search_fields = ("player__name", "game__opponent")
+    autocomplete_fields = ("game", "player")
+    exclude = ("event_type", "goal")
 
     def save_model(self, request, obj, form, change):
         obj.event_type = Event.EventType.GOAL
@@ -80,12 +80,12 @@ class GoalEventAdmin(ModelAdmin):
 
 @admin.register(AssistEvent)
 class AssistEventAdmin(ModelAdmin):
-    list_display = ["game", "player", "goal", "created_at"]
-    list_filter = ["game"]
-    search_fields = ["player__name", "game__opponent"]
-    autocomplete_fields = ["game", "player"]
-    raw_id_fields = ["goal"]
-    exclude = ["event_type"]
+    list_display = ("game", "player", "goal", "created_at")
+    list_filter = ("game",)
+    search_fields = ("player__name", "game__opponent")
+    autocomplete_fields = ("game", "player")
+    raw_id_fields = ("goal",)
+    exclude = ("event_type",)
 
     def save_model(self, request, obj, form, change):
         obj.event_type = Event.EventType.ASSIST
@@ -94,11 +94,11 @@ class AssistEventAdmin(ModelAdmin):
 
 @admin.register(OpponentGoalEvent)
 class OpponentGoalEventAdmin(ModelAdmin):
-    list_display = ["game", "created_at"]
-    list_filter = ["game"]
-    search_fields = ["game__opponent"]
-    autocomplete_fields = ["game"]
-    exclude = ["event_type", "player", "goal"]
+    list_display = ("game", "created_at")
+    list_filter = ("game",)
+    search_fields = ("game__opponent",)
+    autocomplete_fields = ("game",)
+    exclude = ("event_type", "player", "goal")
 
     def save_model(self, request, obj, form, change):
         obj.event_type = Event.EventType.OPPONENT_GOAL
@@ -107,11 +107,11 @@ class OpponentGoalEventAdmin(ModelAdmin):
 
 @admin.register(HalfTimeEvent)
 class HalfTimeEventAdmin(ModelAdmin):
-    list_display = ["game", "created_at"]
-    list_filter = ["game"]
-    search_fields = ["game__opponent"]
-    autocomplete_fields = ["game"]
-    exclude = ["event_type", "player", "goal"]
+    list_display = ("game", "created_at")
+    list_filter = ("game",)
+    search_fields = ("game__opponent",)
+    autocomplete_fields = ("game",)
+    exclude = ("event_type", "player", "goal")
 
     def save_model(self, request, obj, form, change):
         obj.event_type = Event.EventType.HALF_TIME

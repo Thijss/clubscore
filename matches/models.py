@@ -112,17 +112,21 @@ class Game(models.Model):
 
     @property
     def goals_count(self):
+        # pyrefly: ignore [missing-attribute]
         return self.events.filter(event_type=Event.EventType.GOAL).count()
 
     @property
     def opponent_goals_count(self):
+        # pyrefly: ignore [missing-attribute]
         return self.events.filter(event_type=Event.EventType.OPPONENT_GOAL).count()
 
     def save(self, *args, **kwargs):
         if not self.season_id:
             self.season = Season.for_date(self.date)
         if not self.team_id:
-            self.team = Team.objects.first()
+            team = Team.objects.first()
+            if team is not None:
+                self.team = team
         super().save(*args, **kwargs)
 
 
@@ -175,9 +179,12 @@ class Event(models.Model):
         if self.event_type == self.EventType.ASSIST:
             if not self.goal_id:
                 raise ValidationError("An assist must reference the goal it belongs to.")
-            if self.goal.event_type != self.EventType.GOAL:
+            goal = self.goal
+            if goal is None:
+                raise ValidationError("An assist must reference a valid goal event.")
+            if goal.event_type != self.EventType.GOAL:
                 raise ValidationError("An assist can only reference a goal event.")
-            if self.goal_id and self.player_id == self.goal.player_id:
+            if self.goal_id and self.player_id == goal.player_id:
                 raise ValidationError(
                     "The assisting player cannot be the same player who scored the goal."
                 )
@@ -185,6 +192,7 @@ class Event(models.Model):
             raise ValidationError("Only assist events can reference a goal.")
 
         if self.event_type == self.EventType.HALF_TIME:
+            # pyrefly: ignore [missing-attribute]
             existing = self.game.events.filter(event_type=self.EventType.HALF_TIME)
             if self.pk:
                 existing = existing.exclude(pk=self.pk)
