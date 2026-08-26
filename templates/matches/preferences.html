@@ -7,10 +7,6 @@
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
     <h1 class="text-2xl font-bold text-sky-900 mb-1">Preferences</h1>
-    <p class="text-slate-500 mb-6">
-        Choose your team before starting a match, and optionally a season to
-        show on the homepage.
-    </p>
 
     <form method="post" class="space-y-4">
         {% csrf_token %}
@@ -30,7 +26,7 @@
 
         <div>
             <label for="season" class="block text-sm font-medium text-slate-700 mb-1">
-                Season <span class="text-slate-400 font-normal">(optional)</span>
+                Season
             </label>
             <select
                 id="season"
@@ -48,7 +44,7 @@
             type="submit"
             class="w-full rounded-lg bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
         >
-            Save preferences
+            Save
         </button>
     </form>
 </div>
