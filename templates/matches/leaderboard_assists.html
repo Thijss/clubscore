@@ -1,0 +1,7 @@
+{% extends "matches/leaderboard_base.html" %}
+
+{% block leaderboard_title %}Assists Leaderboard{% endblock %}
+
+{% block leaderboard_content %}
+{% include "matches/_leaderboard_podium.html" with rankings=rankings show_team=show_team empty_message="No assists recorded yet in this scope." %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% comment %}
+Shared leaderboard body: top-3 podium (gold/silver/bronze slots keyed by
+rank value, ties stacked within a slot, empty pedestal when a rank has no
+player) + ranked list for rank 4+ + empty state.
+Expects: rankings, podium_gold, podium_silver, podium_bronze, list_rows,
+show_team (bool), empty_message (str).
+{% endcomment %}
+{% if rankings %}
+<div class="flex items-end justify-center gap-2 pt-4 pb-2">
+    <div class="flex flex-col items-center gap-1 order-1">
+        {% if podium_silver %}<span class="text-2xl">🥈</span>{% endif %}
+        <div class="w-24 rounded-t-2xl rounded-b-lg {% if podium_silver %}bg-gradient-to-b from-slate-300 to-slate-400 shadow-lg{% else %}bg-white/10{% endif %} px-2 py-4 text-center min-h-28 flex flex-col justify-end gap-1">
+            {% for row in podium_silver %}
+            <span class="text-sm font-bold text-white truncate">{{ row.player__name }}</span>
+            {% endfor %}
+            {% if podium_silver %}<span class="text-2xl font-extrabold text-white">{{ podium_silver.0.total }}</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-1 order-2">
+        {% if podium_gold %}<span class="text-3xl">🏆</span>{% endif %}
+        <div class="w-28 rounded-t-2xl rounded-b-lg {% if podium_gold %}bg-gradient-to-b from-amber-300 to-amber-500 shadow-xl ring-2 ring-amber-200{% else %}bg-white/10{% endif %} px-2 py-4 text-center min-h-36 flex flex-col justify-end gap-1">
+            {% for row in podium_gold %}
+            <span class="text-sm font-bold text-amber-950 truncate">{{ row.player__name }}</span>
+            {% endfor %}
+            {% if podium_gold %}<span class="text-3xl font-extrabold text-amber-950">{{ podium_gold.0.total }}</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-1 order-3">
+        {% if podium_bronze %}<span class="text-2xl">🥉</span>{% endif %}
+        <div class="w-24 rounded-t-2xl rounded-b-lg {% if podium_bronze %}bg-gradient-to-b from-orange-300 to-orange-500 shadow-lg{% else %}bg-white/10{% endif %} px-2 py-4 text-center min-h-24 flex flex-col justify-end gap-1">
+            {% for row in podium_bronze %}
+            <span class="text-sm font-bold text-white truncate">{{ row.player__name }}</span>
+            {% endfor %}
+            {% if podium_bronze %}<span class="text-2xl font-extrabold text-white">{{ podium_bronze.0.total }}</span>{% endif %}
+        </div>
+    </div>
+</div>
+
+{% if list_rows %}
+<ul class="space-y-2">
+    {% for row in list_rows %}
+    {% include "matches/_leaderboard_row.html" with row=row show_team=show_team %}
+    {% endfor %}
+</ul>
+{% endif %}
+{% else %}
+<div class="rounded-2xl bg-white/95 shadow-xl p-8 text-center text-slate-400 text-sm">
+    {{ empty_message }}
+</div>
+{% endif %}

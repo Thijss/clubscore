@@ -61,6 +61,62 @@ def _leaderboard_context(request):
     }
 
 
+def _rank_events(events):
+    """Rank players by event count, returning rank/percent-annotated rows."""
+    rankings = list(
+        events.values("player__id", "player__name", "player__team__name")
+        .annotate(total=Count("id"))
+        .order_by("-total", "player__name")
+    )
+    return _annotate_ranks(rankings)
+
+
+def _annotate_ranks(rankings):
+    """Standard competition ranking: ties share a rank, next rank skips ahead
+    (e.g. 1, 1, 3). Also computes each row's percent relative to the top total."""
+    max_total = rankings[0]["total"] if rankings else 0
+    prev_total = None
+    prev_rank = 0
+    for i, row in enumerate(rankings, start=1):
+        row["rank"] = prev_rank if row["total"] == prev_total else i
+        row["percent"] = int(row["total"] / max_total * 100) if max_total else 0
+        prev_total = row["total"]
+        prev_rank = row["rank"]
+    return rankings
+
+
+def _podium_groups(rankings):
+    """Group rows into 3 fixed podium slots keyed by rank value (1/2/3).
+    A slot is an empty list if no player holds that rank (e.g. silver is
+    empty when two players tie for gold)."""
+    return [
+        [row for row in rankings if row["rank"] == rank]
+        for rank in (1, 2, 3)
+    ]
+
+
+def _rank_events(events):
+    """Rank players by event count, returning rank/percent-annotated rows."""
+    rankings = list(
+        events.values("player__id", "player__name", "player__team__name")
+        .annotate(total=Count("id"))
+        .order_by("-total", "player__name")
+    )
+    return _annotate_ranks(rankings)
+
+
+def _add_podium_context(context, rankings):
+    podium_gold, podium_silver, podium_bronze = _podium_groups(rankings)
+    context.update({
+        "rankings": rankings,
+        "podium_gold": podium_gold,
+        "podium_silver": podium_silver,
+        "podium_bronze": podium_bronze,
+        "list_rows": [row for row in rankings if row["rank"] > 3],
+    })
+    return context
+
+
 def leaderboard_goals(request):
     context = _leaderboard_context(request)
     events = Event.objects.filter(event_type=Event.EventType.GOAL)
@@ -68,21 +124,48 @@ def leaderboard_goals(request):
         events = events.filter(game__season=context["season"])
     if context["team"]:
         events = events.filter(game__team=context["team"])
-    rankings = list(
-        events.values("player__id", "player__name", "player__team__name")
-        .annotate(total=Count("id"))
-        .order_by("-total", "player__name")
-    )
-    max_total = rankings[0]["total"] if rankings else 0
-    for i, row in enumerate(rankings, start=1):
-        row["rank"] = i
-        row["percent"] = int(row["total"] / max_total * 100) if max_total else 0
-    context.update({
-        "active_tab": "goals",
-        "rankings": rankings,
-        "show_team": not context["team"],
-    })
+    context["active_tab"] = "goals"
+    context["show_team"] = not context["team"]
+    _add_podium_context(context, _rank_events(events))
     return render(request, "matches/leaderboard_goals.html", context)
+
+
+def leaderboard_assists(request):
+    context = _leaderboard_context(request)
+    events = Event.objects.filter(event_type=Event.EventType.ASSIST)
+    if context["season"]:
+        events = events.filter(game__season=context["season"])
+    if context["team"]:
+        events = events.filter(game__team=context["team"])
+    context["active_tab"] = "assists"
+    context["show_team"] = not context["team"]
+    _add_podium_context(context, _rank_events(events))
+    return render(request, "matches/leaderboard_assists.html", context)
+
+
+def leaderboard_appearances(request):
+    context = _leaderboard_context(request)
+    games = Game.objects.all()
+    if context["season"]:
+        games = games.filter(season=context["season"])
+    if context["team"]:
+        games = games.filter(team=context["team"])
+    rankings = list(
+        games.values(
+            "players__id", "players__name", "players__team__name"
+        )
+        .filter(players__isnull=False)
+        .annotate(total=Count("id", distinct=True))
+        .order_by("-total", "players__name")
+    )
+    for row in rankings:
+        row["player__id"] = row.pop("players__id")
+        row["player__name"] = row.pop("players__name")
+        row["player__team__name"] = row.pop("players__team__name")
+    context["active_tab"] = "appearances"
+    context["show_team"] = not context["team"]
+    _add_podium_context(context, _annotate_ranks(rankings))
+    return render(request, "matches/leaderboard_appearances.html", context)
 
 
 @login_required

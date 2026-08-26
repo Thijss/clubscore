@@ -7,6 +7,12 @@ app_name = "matches"
 urlpatterns = [
     path("", views.home, name="home"),
     path("leaderboards/goals/", views.leaderboard_goals, name="leaderboard_goals"),
+    path("leaderboards/assists/", views.leaderboard_assists, name="leaderboard_assists"),
+    path(
+        "leaderboards/appearances/",
+        views.leaderboard_appearances,
+        name="leaderboard_appearances",
+    ),
     path("new/", views.new_match, name="new_match"),
     path("preferences/", views.preferences_view, name="preferences"),
     path("start/", views.start_match, name="start_match"),
