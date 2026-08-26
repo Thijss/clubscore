@@ -135,8 +135,8 @@ LOGOUT_REDIRECT_URL = 'login'
 # https://unfoldadmin.com/docs/configuration/colors/
 
 UNFOLD = {
-    "SITE_TITLE": "Futsal Scores",
-    "SITE_HEADER": "Futsal Scores",
+    "SITE_TITLE": "D.E.S. Adamsnood",
+    "SITE_HEADER": "D.E.S. Adamsnood",
     "COLORS": {
         "primary": {
             "50": "240 247 254",

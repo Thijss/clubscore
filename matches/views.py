@@ -15,6 +15,12 @@ VIEW_TEAM_SESSION_KEY = "view_team_id"
 VIEW_SEASON_SESSION_KEY = "view_season_id"
 
 
+def _get_preferences(request):
+    if not request.user.is_authenticated:
+        return UserPreferences(edit_team=None)
+    return UserPreferences.for_user(request.user)
+
+
 def _get_session_view_team(request):
     team_id = request.session.get(VIEW_TEAM_SESSION_KEY)
     return Team.objects.filter(pk=team_id).first() if team_id else None
@@ -25,9 +31,8 @@ def _get_session_view_season(request):
     return Season.objects.filter(pk=season_id).first() if season_id else None
 
 
-@login_required
 def home(request):
-    preferences = UserPreferences.for_user(request.user)
+    preferences = _get_preferences(request)
     view_team = _get_session_view_team(request)
     season = _get_session_view_season(request) or Season.for_date(timezone.now().date())
     games = season.games.select_related("team").order_by("-date")
@@ -49,9 +54,8 @@ def new_match(request):
     return render(request, "matches/new_match.html")
 
 
-@login_required
 def preferences_view(request):
-    preferences = UserPreferences.for_user(request.user)
+    preferences = _get_preferences(request)
     if request.method == "POST":
         view_team_id = request.POST.get("team")
         season_id = request.POST.get("season")
@@ -153,14 +157,13 @@ def _not_in_squad_response():
 
 
 def _can_edit_game(request, game):
-    preferences = UserPreferences.for_user(request.user)
+    preferences = _get_preferences(request)
     return preferences.edit_team_id is not None and preferences.edit_team_id == game.team_id
 
 
-@login_required
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    preferences = UserPreferences.for_user(request.user)
+    preferences = _get_preferences(request)
     if game.editable and not preferences.edit_team_id:
         messages.warning(
             request, "This match is still being edited. Check again later."
