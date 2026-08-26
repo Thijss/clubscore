@@ -138,9 +138,27 @@ def _locked_response():
     )
 
 
+def _forbidden_response():
+    return JsonResponse(
+        {"ok": False, "errors": {"__all__": ["You cannot edit this team's matches."]}},
+        status=403,
+    )
+
+
+def _can_edit_game(request, game):
+    preferences = UserPreferences.for_user(request.user)
+    return preferences.edit_team_id is not None and preferences.edit_team_id == game.team_id
+
+
 @login_required
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    preferences = UserPreferences.for_user(request.user)
+    if game.editable and not preferences.edit_team_id:
+        messages.warning(
+            request, "This match is still being edited. Check again later."
+        )
+        return redirect("matches:home")
     team = game.team
     players = list(Player.objects.filter(team=team).values("id", "name"))
     half_time_added = game.events.filter(
@@ -154,6 +172,7 @@ def match_detail(request, pk):
         "opponent_goals_count": game.opponent_goals_count,
         "half_time_added": half_time_added,
         "events": _build_events(game),
+        "can_edit_game": _can_edit_game(request, game),
     })
 
 
@@ -270,6 +289,8 @@ def update_game_date(request, pk):
 @require_POST
 def toggle_editable(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
     game.editable = not game.editable
     game.save(update_fields=["editable"])
     return JsonResponse({"ok": True, "editable": game.editable})

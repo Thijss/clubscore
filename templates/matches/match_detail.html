@@ -19,6 +19,7 @@
 </button>
 {% endif %}
 
+{% if can_edit_game %}
 <button id="editable-toggle-btn" type="button"
     data-editable="{{ game.editable|yesno:'true,false' }}"
     aria-label="{% if game.editable %}Lock match{% else %}Unlock match{% endif %}"
@@ -32,6 +33,7 @@
         <path stroke-linecap="round" d="M3 21L21 3" />
     </svg>
 </button>
+{% endif %}
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 text-center">
     <p class="mb-4">

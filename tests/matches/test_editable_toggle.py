@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from matches.models import Game, Player, Team
+from matches.models import Game, Player, Team, UserPreferences
 
 User = get_user_model()
 
@@ -14,6 +14,7 @@ class EditableToggleTests(TestCase):
         self.user = User.objects.create_user(username="tester", password="pass1234")
         self.team = Team.objects.create(name="TestTeam")
         self.player = Player.objects.create(name="Ole", team=self.team)
+        UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
             opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
@@ -39,6 +40,39 @@ class EditableToggleTests(TestCase):
         self.assertEqual(response.json(), {"ok": True, "editable": True})
         self.game.refresh_from_db()
         self.assertTrue(self.game.editable)
+
+    def test_toggle_editable_rejected_for_user_without_edit_permission(self):
+        other_team = Team.objects.create(name="OtherTeam")
+        other_game = Game.objects.create(
+            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+        )
+
+        response = self.client.post(
+            reverse("matches:toggle_editable", kwargs={"pk": other_game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        other_game.refresh_from_db()
+        self.assertTrue(other_game.editable)
+
+    def test_toggle_editable_button_hidden_without_edit_permission(self):
+        other_team = Team.objects.create(name="OtherTeam")
+        other_game = Game.objects.create(
+            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+        )
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": other_game.pk})
+        )
+
+        self.assertNotContains(response, 'id="editable-toggle-btn"')
+
+    def test_toggle_editable_button_shown_with_edit_permission(self):
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertContains(response, 'id="editable-toggle-btn"')
 
     def test_locked_match_hides_edit_controls(self):
         self.game.editable = False
@@ -173,3 +207,40 @@ class EditableToggleTests(TestCase):
         )
 
         self.assertContains(response, 'id="delete-match-btn"')
+
+
+class RegularUserInProgressMatchTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="viewer", password="pass1234")
+        self.client.login(username="viewer", password="pass1234")
+        self.team = Team.objects.create(name="TestTeam")
+        self.game = Game.objects.create(
+            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+        )
+
+    def test_regular_user_redirected_from_in_progress_match(self):
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk}),
+            follow=True,
+        )
+
+        self.assertRedirects(response, reverse("matches:home"))
+        messages = list(response.context["messages"])
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0].tags, "warning")
+        self.assertIn("still being edited", str(messages[0]))
+
+    def test_regular_user_can_view_locked_match(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_home_highlights_editable_matches(self):
+        response = self.client.get(reverse("matches:home"))
+
+        self.assertContains(response, "bg-amber-100")
