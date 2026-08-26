@@ -39,11 +39,11 @@
             >
                 <span class="block text-xs mb-1 {% if game.editable %}text-amber-700{% else %}text-slate-500{% endif %}">{{ game.date }}</span>
                 {% if game.editable %}
-                    {% with name_class="text-sm font-semibold text-amber-900" dash_class="text-lg font-bold text-amber-700" %}
+                    {% with name_class="text-[15px] text-amber-900" dash_class="text-lg font-bold text-slate-900" %}
                         {% include "matches/_home_score_row.html" %}
                     {% endwith %}
                 {% else %}
-                    {% with name_class="text-sm font-semibold text-slate-800" dash_class="text-lg font-bold text-slate-400" %}
+                    {% with name_class="text-[15px] text-slate-800" dash_class="text-lg font-bold text-slate-900" %}
                         {% include "matches/_home_score_row.html" %}
                     {% endwith %}
                 {% endif %}

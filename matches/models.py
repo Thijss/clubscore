@@ -52,6 +52,10 @@ class Opponent(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def display_name(self):
+        return self.short_name or self.name
+
 
 class Player(models.Model):
     name = models.CharField(max_length=100)

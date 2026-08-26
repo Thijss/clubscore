@@ -16,14 +16,14 @@ Expected context vars:
   container_id (optional)                  - id on the outer grid container
   container_class (optional)               - extra classes on the outer grid container
 {% endcomment %}
-<div {% if container_id %}id="{{ container_id }}"{% endif %} class="grid grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-2 {{ container_class }}">
+<div {% if container_id %}id="{{ container_id }}"{% endif %} class="grid grid-cols-[1fr_auto_auto_auto_1fr] items-center gap-1.5 {{ container_class }}">
     <span class="text-right truncate {{ name_class }}">{{ left_name }}</span>
     {% if left_logo %}
         <img src="{% static left_logo %}" alt="{{ left_name }}" class="{{ logo_class|default:'h-8 w-8 object-contain' }}">
     {% else %}
         <span class="{{ logo_class|default:'h-8 w-8' }}"></span>
     {% endif %}
-    <span class="flex items-center justify-center gap-3">
+    <span class="flex items-center justify-center gap-1 mx-6">
         <span {% if left_score_id %}id="{{ left_score_id }}"{% endif %} class="{{ left_score_class }}">{{ left_score }}</span>
         <span class="{{ dash_class }}">-</span>
         <span {% if right_score_id %}id="{{ right_score_id }}"{% endif %} class="{{ right_score_class }}">{{ right_score }}</span>
