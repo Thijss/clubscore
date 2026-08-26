@@ -37,3 +37,11 @@ project-includes = [
     "**/*.py*",
     "**/*.ipynb",
 ]
+project-excludes = [
+    "**/migrations/**",
+]
+
+[tool.pyrefly.errors]
+unannotated-parameter = true
+unannotated-return = true
+implicit-any = true

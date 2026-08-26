@@ -1,3 +1,6 @@
+from datetime import date
+from typing import Any
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -9,7 +12,7 @@ class Team(models.Model):
     class Meta:
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
@@ -20,11 +23,11 @@ class Season(models.Model):
     class Meta:
         ordering = ["-start_year"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.start_year}-{self.end_year}"
 
     @classmethod
-    def for_date(cls, date):
+    def for_date(cls, date: date) -> "Season":
         """Return the season a given date falls into, assuming seasons run
         from July through June (e.g. 24 July 2026 -> the 2026-2027 season).
         Creates the season on the fly if it doesn't exist yet."""
@@ -49,11 +52,11 @@ class Opponent(models.Model):
     class Meta:
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
     @property
-    def display_name(self):
+    def display_name(self) -> str:
         return self.short_name or self.name
 
 
@@ -64,7 +67,7 @@ class Player(models.Model):
     class Meta:
         ordering = ["name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
@@ -80,11 +83,11 @@ class UserPreferences(models.Model):
         blank=True,
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Preferences for {self.user}"
 
     @classmethod
-    def for_user(cls, user):
+    def for_user(cls, user: Any) -> "UserPreferences":
         prefs, _ = cls.objects.get_or_create(user=user)
         return prefs
 
@@ -107,20 +110,20 @@ class Game(models.Model):
     class Meta:
         ordering = ["-date"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.team.name} vs {self.opponent} on {self.date}"
 
     @property
-    def goals_count(self):
+    def goals_count(self) -> int:
         # pyrefly: ignore [missing-attribute]
         return self.events.filter(event_type=Event.EventType.GOAL).count()
 
     @property
-    def opponent_goals_count(self):
+    def opponent_goals_count(self) -> int:
         # pyrefly: ignore [missing-attribute]
         return self.events.filter(event_type=Event.EventType.OPPONENT_GOAL).count()
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         if not self.season_id:
             self.season = Season.for_date(self.date)
         if not self.team_id:
@@ -160,11 +163,11 @@ class Event(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         player = f" - {self.player}" if self.player_id else ""
         return f"{self.get_event_type_display()}{player} ({self.game})"
 
-    def clean(self):
+    def clean(self) -> None:
         super().clean()
         if self.event_type in (self.EventType.GOAL, self.EventType.ASSIST):
             if not self.player_id:
@@ -201,28 +204,28 @@ class Event(models.Model):
                     "A match can only have one half-time event."
                 )
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         self.full_clean()
         super().save(*args, **kwargs)
 
 
-class GoalEventManager(models.Manager):
-    def get_queryset(self):
+class GoalEventManager(models.Manager["Event"]):
+    def get_queryset(self) -> models.QuerySet["Event"]:
         return super().get_queryset().filter(event_type=Event.EventType.GOAL)
 
 
-class AssistEventManager(models.Manager):
-    def get_queryset(self):
+class AssistEventManager(models.Manager["Event"]):
+    def get_queryset(self) -> models.QuerySet["Event"]:
         return super().get_queryset().filter(event_type=Event.EventType.ASSIST)
 
 
-class OpponentGoalEventManager(models.Manager):
-    def get_queryset(self):
+class OpponentGoalEventManager(models.Manager["Event"]):
+    def get_queryset(self) -> models.QuerySet["Event"]:
         return super().get_queryset().filter(event_type=Event.EventType.OPPONENT_GOAL)
 
 
-class HalfTimeEventManager(models.Manager):
-    def get_queryset(self):
+class HalfTimeEventManager(models.Manager["Event"]):
+    def get_queryset(self) -> models.QuerySet["Event"]:
         return super().get_queryset().filter(event_type=Event.EventType.HALF_TIME)
 
 
