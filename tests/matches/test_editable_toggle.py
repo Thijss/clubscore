@@ -308,3 +308,125 @@ class MatchEditAccessTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="unlock-match-btn"')
+
+
+class HomeAwayToggleTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="tester", password="pass1234")
+
+        self.team = Team.objects.create(name="TestTeam")
+        UserPreferences.objects.create(user=self.user, edit_team=self.team)
+        self.client.login(username="tester", password="pass1234")
+
+        self.game = Game.objects.create(
+            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+        )
+
+    def test_game_is_home_by_default(self):
+        self.assertTrue(self.game.home)
+
+    def test_toggle_home_away_flips_state(self):
+        response = self.client.post(
+            reverse("matches:toggle_home_away", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "home": False})
+        self.game.refresh_from_db()
+        self.assertFalse(self.game.home)
+
+        response = self.client.post(
+            reverse("matches:toggle_home_away", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.json(), {"ok": True, "home": True})
+        self.game.refresh_from_db()
+        self.assertTrue(self.game.home)
+
+    def test_toggle_home_away_rejected_for_user_without_edit_permission(self):
+        other_team = Team.objects.create(name="OtherTeam")
+        other_game = Game.objects.create(
+            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+        )
+
+        response = self.client.post(
+            reverse("matches:toggle_home_away", kwargs={"pk": other_game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        other_game.refresh_from_db()
+        self.assertTrue(other_game.home)
+
+    def test_toggle_home_away_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:toggle_home_away", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.game.refresh_from_db()
+        self.assertTrue(self.game.home)
+
+    def test_toggle_home_btn_shown_on_edit_page(self):
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertContains(response, 'id="toggle-home-btn"')
+
+    def test_toggle_home_btn_not_shown_on_detail_page(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertNotContains(response, 'id="toggle-home-btn"')
+
+    @staticmethod
+    def _scoreboard_html(response):
+        content = response.content.decode()
+        start = content.index('id="scoreboard"')
+        end = content.index("</div>", start)
+        return content[start:end]
+
+    def test_scoreboard_shows_team_left_when_home(self):
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+
+        scoreboard = self._scoreboard_html(response)
+        self.assertLess(scoreboard.index("TestTeam"), scoreboard.index("Ajax"))
+
+    def test_scoreboard_shows_team_right_when_away(self):
+        self.game.home = False
+        self.game.save(update_fields=["home"])
+
+        response = self.client.get(
+            reverse("matches:match_edit", kwargs={"pk": self.game.pk})
+        )
+
+        scoreboard = self._scoreboard_html(response)
+        self.assertLess(scoreboard.index("Ajax"), scoreboard.index("TestTeam"))
+
+    def test_homepage_shows_team_left_when_home(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(reverse("matches:home"))
+
+        content = response.content.decode()
+        self.assertLess(content.index("TestTeam"), content.index("Ajax"))
+
+    def test_homepage_shows_team_right_when_away(self):
+        self.game.home = False
+        self.game.editable = False
+        self.game.save(update_fields=["home", "editable"])
+
+        response = self.client.get(reverse("matches:home"))
+
+        content = response.content.decode()
+        self.assertLess(content.index("Ajax"), content.index("TestTeam"))

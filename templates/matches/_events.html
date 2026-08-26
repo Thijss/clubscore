@@ -11,10 +11,10 @@
         </div>
         {% else %}
         <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2 py-1.5">
-            {% if event.side == "us" %}
+            {% if event.side == "us" and game.home or event.side == "opponent" and not game.home %}
             <div class="text-right">
                 <span class="font-semibold text-slate-800">
-                    {{ event.player }} ({{ event.score_us }} - {{ event.score_opponent }})
+                    {% if event.side == "us" %}{{ event.player }} ({{ event.score_us }} - {{ event.score_opponent }}){% else %}({{ event.score_us }} - {{ event.score_opponent }}){% endif %}
                 </span>
                 {% if event.assist %}
                 <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>
@@ -27,8 +27,11 @@
             <div class="w-px bg-slate-200 self-stretch"></div>
             <div class="text-left">
                 <span class="font-semibold text-slate-800">
-                    ({{ event.score_us }} - {{ event.score_opponent }})
+                    {% if event.side == "us" %}{{ event.player }} ({{ event.score_us }} - {{ event.score_opponent }}){% else %}({{ event.score_us }} - {{ event.score_opponent }}){% endif %}
                 </span>
+                {% if event.assist %}
+                <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>
+                {% endif %}
             </div>
             {% endif %}
         </div>

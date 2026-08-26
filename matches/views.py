@@ -330,6 +330,19 @@ def toggle_editable(request, pk):
 
 @login_required
 @require_POST
+def toggle_home_away(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    if not _can_edit_game(request, game):
+        return _forbidden_response()
+    if not game.editable:
+        return _locked_response()
+    game.home = not game.home
+    game.save(update_fields=["home"])
+    return JsonResponse({"ok": True, "home": game.home})
+
+
+@login_required
+@require_POST
 def delete_match(request, pk):
     game = get_object_or_404(Game, pk=pk)
     if not _can_edit_game(request, game):

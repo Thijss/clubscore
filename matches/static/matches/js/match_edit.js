@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dateDisplay = document.getElementById("date-display");
   const dateInput = document.getElementById("date-input");
   const lockMatchBtn = document.getElementById("lock-match-btn");
+  const toggleHomeBtn = document.getElementById("toggle-home-btn");
   const deleteMatchBtn = document.getElementById("delete-match-btn");
   const csrftoken = getCookie("csrftoken");
 
@@ -249,6 +250,19 @@ document.addEventListener("DOMContentLoaded", () => {
         .then((res) => res.json())
         .then(() => {
           window.location.href = `/${window.GAME_ID}/`;
+        });
+    });
+  }
+
+  if (toggleHomeBtn) {
+    toggleHomeBtn.addEventListener("click", () => {
+      fetch(`/${window.GAME_ID}/toggle-home/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrftoken },
+      })
+        .then((res) => res.json())
+        .then(() => {
+          window.location.reload();
         });
     });
   }
