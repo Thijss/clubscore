@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 
@@ -11,30 +10,24 @@ User = get_user_model()
 class PreferencesMessageBannerTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="tester", password="pass1234")
-        self.user.groups.add(Group.objects.get(name="editors"))
         self.team = Team.objects.create(name="TestTeam")
         self.client.login(username="tester", password="pass1234")
 
-    def test_new_match_redirects_with_warning_when_team_missing(self):
+    def test_new_match_redirects_to_home_when_team_missing(self):
         response = self.client.get(reverse("matches:new_match"), follow=True)
 
-        self.assertRedirects(response, reverse("matches:preferences"))
+        self.assertRedirects(response, reverse("matches:home"))
         messages = list(response.context["messages"])
-        self.assertEqual(len(messages), 1)
-        self.assertEqual(messages[0].tags, "warning")
-        self.assertIn("Select a team preference", str(messages[0]))
-        self.assertContains(response, "Select a team preference")
+        self.assertEqual(len(messages), 0)
 
-    def test_start_match_redirects_with_warning_when_team_missing(self):
+    def test_start_match_redirects_to_home_when_team_missing(self):
         response = self.client.post(
             reverse("matches:start_match"), {"opponent": "Ajax"}, follow=True
         )
 
-        self.assertRedirects(response, reverse("matches:preferences"))
+        self.assertRedirects(response, reverse("matches:home"))
         messages = list(response.context["messages"])
-        self.assertEqual(len(messages), 1)
-        self.assertEqual(messages[0].tags, "warning")
-        self.assertContains(response, "Select a team preference")
+        self.assertEqual(len(messages), 0)
 
     def test_saving_preferences_shows_success_message(self):
         response = self.client.post(

@@ -1,35 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import HttpResponseForbidden, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 import datetime
-import functools
 
 from .models import Event, Game, Player, Season, Team, UserPreferences
-
-
-def can_record_matches(user):
-    return (
-        user.is_superuser
-        or user.is_staff
-        or user.groups.filter(name="editors").exists()
-    )
-
-
-def editor_required(view_func):
-    @functools.wraps(view_func)
-    def wrapper(request, *args, **kwargs):
-        if not can_record_matches(request.user):
-            return HttpResponseForbidden(
-                "You do not have permission to record matches."
-            )
-        return view_func(request, *args, **kwargs)
-
-    return wrapper
 
 
 @login_required
@@ -43,17 +22,15 @@ def home(request):
         "season": season,
         "team": preferences.view_team,
         "games": games,
-        "can_record_matches": can_record_matches(request.user),
+        "can_record_matches": bool(preferences.edit_team_id),
     })
 
 
 @login_required
-@editor_required
 def new_match(request):
     preferences = UserPreferences.for_user(request.user)
     if not preferences.edit_team_id:
-        messages.warning(request, "Select a team preference before starting a match.")
-        return redirect("matches:preferences")
+        return redirect("matches:home")
     return render(request, "matches/new_match.html")
 
 
@@ -69,6 +46,11 @@ def preferences_view(request):
         preferences.view_season = (
             get_object_or_404(Season, pk=season_id) if season_id else None
         )
+        if request.user.is_superuser:
+            edit_team_id = request.POST.get("edit_team")
+            preferences.edit_team = (
+                get_object_or_404(Team, pk=edit_team_id) if edit_team_id else None
+            )
         preferences.save()
         messages.success(request, "Preferences saved.")
         return redirect("matches:home")
@@ -80,17 +62,13 @@ def preferences_view(request):
 
 
 @login_required
-@editor_required
 def start_match(request):
     if request.method == "POST":
         opponent = request.POST.get("opponent", "").strip()
         if opponent:
             preferences = UserPreferences.for_user(request.user)
             if not preferences.edit_team_id:
-                messages.warning(
-                    request, "Select a team preference before starting a match."
-                )
-                return redirect("matches:preferences")
+                return redirect("matches:home")
             today = timezone.now().date()
             game = Game.objects.create(
                 opponent=opponent, date=today, team=preferences.edit_team
