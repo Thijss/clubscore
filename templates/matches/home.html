@@ -21,6 +21,13 @@
 <div class="w-full max-w-md flex flex-col items-center gap-6">
     <img src="{% static 'assets/DES.png' %}" alt="D.E.S. Adamsnood" class="h-72 w-auto">
 
+    <a
+        href="{% url 'matches:leaderboard_goals' %}"
+        class="inline-flex items-center gap-2 rounded-full bg-white/90 px-5 py-2.5 font-semibold text-sky-900 shadow-lg transition hover:bg-white"
+    >
+        🏆 Leaderboards
+    </a>
+
     <div class="w-full bg-white rounded-2xl shadow-xl p-8">
         {% if games %}
         <ul class="space-y-2">
