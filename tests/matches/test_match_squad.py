@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from matches.models import Event, Game, Player, Team, UserPreferences
+from matches.models import Event, Game, Opponent, Player, Team, UserPreferences
 
 User = get_user_model()
 
@@ -18,7 +18,7 @@ class GameSquadDefaultTests(TestCase):
         Player.objects.create(name="NotOnTeam", team=other_team)
 
         game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=team
         )
 
         self.assertEqual(
@@ -29,7 +29,7 @@ class GameSquadDefaultTests(TestCase):
         team = Team.objects.create(name="TestTeam")
         ole = Player.objects.create(name="Ole", team=team)
         game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=team
         )
         eva = Player.objects.create(name="Eva", team=team)
 
@@ -49,7 +49,7 @@ class UpdateMatchPlayersTests(TestCase):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_update_match_players_success(self):
@@ -85,7 +85,7 @@ class UpdateMatchPlayersTests(TestCase):
     def test_update_match_players_rejected_for_user_without_edit_permission(self):
         other_team = Team.objects.create(name="OtherTeam")
         other_game = Game.objects.create(
-            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+            opponent=Opponent.objects.get_or_create(name="PSV")[0], date=datetime.date(2026, 8, 1), team=other_team
         )
 
         response = self.client.post(
@@ -148,7 +148,7 @@ class SquadGoalAssistRestrictionTests(TestCase):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
         self.game.players.set([self.ole])
 
@@ -202,7 +202,7 @@ class MatchEditSquadTemplateTests(TestCase):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_manage_squad_button_and_panel_present(self):

@@ -1,4 +1,5 @@
 {% extends "matches/base.html" %}
+{% load static %}
 
 {% block title %}New Match - D.E.S. Adamsnood{% endblock %}
 
@@ -6,22 +7,27 @@
 {% include "matches/menu.html" %}
 
 <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-    <form method="post" action="{% url 'matches:start_match' %}" class="space-y-4">
-        {% csrf_token %}
-        <input
-            type="text"
-            name="opponent"
-            placeholder="Opponent name"
-            required
-            autofocus
-            class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
-        >
-        <button
-            type="submit"
-            class="w-full rounded-lg bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
-        >
-            Start match
-        </button>
-    </form>
+    <h1 class="text-lg font-semibold text-slate-800 mb-4">Select opponent</h1>
+    <div class="space-y-3">
+        {% for opponent in opponents %}
+            <form method="post" action="{% url 'matches:start_match' %}">
+                {% csrf_token %}
+                <input type="hidden" name="opponent" value="{{ opponent.pk }}">
+                <button
+                    type="submit"
+                    class="w-full flex items-center gap-4 rounded-lg border border-slate-200 px-4 py-3 text-left transition hover:bg-slate-50 hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                    {% if opponent.logo %}
+                        <img src="{% static opponent.logo %}" alt="{{ opponent.name }}" class="h-10 w-10 object-contain flex-shrink-0">
+                    {% else %}
+                        <span class="h-10 w-10 flex-shrink-0 rounded-full bg-slate-200"></span>
+                    {% endif %}
+                    <span class="font-semibold text-slate-800">{{ opponent.name }}</span>
+                </button>
+            </form>
+        {% empty %}
+            <p class="text-slate-500 text-sm">No opponents available for your team.</p>
+        {% endfor %}
+    </div>
 </div>
 {% endblock %}

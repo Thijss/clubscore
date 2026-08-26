@@ -9,7 +9,7 @@ from django.views.decorators.http import require_POST
 
 import datetime
 
-from .models import Event, Game, Player, Season, Team, UserPreferences
+from .models import Event, Game, Opponent, Player, Season, Team, UserPreferences
 
 
 VIEW_TEAM_SESSION_KEY = "view_team_id"
@@ -172,7 +172,10 @@ def new_match(request):
     preferences = UserPreferences.for_user(request.user)
     if not preferences.edit_team_id:
         return redirect("matches:home")
-    return render(request, "matches/new_match.html")
+    opponents = Opponent.objects.filter(teams=preferences.edit_team).order_by("name")
+    return render(
+        request, "matches/new_match.html", {"opponents": opponents}
+    )
 
 
 def preferences_view(request):
@@ -206,11 +209,12 @@ def preferences_view(request):
 @login_required
 def start_match(request):
     if request.method == "POST":
-        opponent = request.POST.get("opponent", "").strip()
-        if opponent:
+        opponent_id = request.POST.get("opponent", "").strip()
+        if opponent_id:
             preferences = UserPreferences.for_user(request.user)
             if not preferences.edit_team_id:
                 return redirect("matches:home")
+            opponent = get_object_or_404(Opponent, pk=opponent_id)
             today = timezone.now().date()
             game = Game.objects.create(
                 opponent=opponent, date=today, team=preferences.edit_team

@@ -37,6 +37,7 @@ class Season(models.Model):
 
 class Opponent(models.Model):
     name = models.CharField(max_length=100)
+    short_name = models.CharField(max_length=30, blank=True)
     logo = models.CharField(
         max_length=255,
         blank=True,
@@ -85,7 +86,9 @@ class UserPreferences(models.Model):
 
 
 class Game(models.Model):
-    opponent = models.CharField(max_length=100)
+    opponent = models.ForeignKey(
+        Opponent, related_name="games", on_delete=models.PROTECT
+    )
     date = models.DateField()
     season = models.ForeignKey(
         Season, related_name="games", on_delete=models.PROTECT, blank=True

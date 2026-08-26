@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from matches.models import Game, Player, Team, UserPreferences
+from matches.models import Game, Opponent, Player, Team, UserPreferences
 
 User = get_user_model()
 
@@ -17,7 +17,7 @@ class EditableToggleTests(TestCase):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_game_is_editable_by_default(self):
@@ -44,7 +44,7 @@ class EditableToggleTests(TestCase):
     def test_toggle_editable_rejected_for_user_without_edit_permission(self):
         other_team = Team.objects.create(name="OtherTeam")
         other_game = Game.objects.create(
-            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+            opponent=Opponent.objects.get_or_create(name="PSV")[0], date=datetime.date(2026, 8, 1), team=other_team
         )
 
         response = self.client.post(
@@ -58,7 +58,7 @@ class EditableToggleTests(TestCase):
     def test_toggle_editable_button_hidden_without_edit_permission(self):
         other_team = Team.objects.create(name="OtherTeam")
         other_game = Game.objects.create(
-            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+            opponent=Opponent.objects.get_or_create(name="PSV")[0], date=datetime.date(2026, 8, 1), team=other_team
         )
 
         response = self.client.get(
@@ -222,7 +222,7 @@ class RegularUserInProgressMatchTests(TestCase):
         self.client.login(username="viewer", password="pass1234")
         self.team = Team.objects.create(name="TestTeam")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_regular_user_redirected_from_in_progress_match(self):
@@ -260,13 +260,13 @@ class MatchEditAccessTests(TestCase):
         UserPreferences.objects.create(user=self.user, edit_team=self.team)
         self.client.login(username="tester", password="pass1234")
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_match_edit_redirects_to_detail_without_permission(self):
         other_team = Team.objects.create(name="OtherTeam")
         other_game = Game.objects.create(
-            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+            opponent=Opponent.objects.get_or_create(name="PSV")[0], date=datetime.date(2026, 8, 1), team=other_team
         )
 
         response = self.client.get(
@@ -319,7 +319,7 @@ class HomeAwayToggleTests(TestCase):
         self.client.login(username="tester", password="pass1234")
 
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def test_game_is_home_by_default(self):
@@ -346,7 +346,7 @@ class HomeAwayToggleTests(TestCase):
     def test_toggle_home_away_rejected_for_user_without_edit_permission(self):
         other_team = Team.objects.create(name="OtherTeam")
         other_game = Game.objects.create(
-            opponent="PSV", date=datetime.date(2026, 8, 1), team=other_team
+            opponent=Opponent.objects.get_or_create(name="PSV")[0], date=datetime.date(2026, 8, 1), team=other_team
         )
 
         response = self.client.post(

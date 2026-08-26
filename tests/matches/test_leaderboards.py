@@ -3,7 +3,7 @@ import datetime
 from django.test import TestCase
 from django.urls import reverse
 
-from matches.models import Event, Game, Player, Season, Team
+from matches.models import Event, Game, Opponent, Player, Season, Team
 from matches.views import VIEW_TEAM_SESSION_KEY
 
 
@@ -25,13 +25,13 @@ class GoalsLeaderboardTests(TestCase):
         self.season_other = Season.objects.create(start_year=2024, end_year=2025)
 
         self.game_a = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team_a
         )
         self.game_b = Game.objects.create(
-            opponent="Feyenoord", date=datetime.date(2026, 8, 2), team=self.team_b
+            opponent=Opponent.objects.get_or_create(name="Feyenoord")[0], date=datetime.date(2026, 8, 2), team=self.team_b
         )
         self.old_game = Game.objects.create(
-            opponent="Oldenoord", date=datetime.date(2024, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Oldenoord")[0], date=datetime.date(2024, 8, 1), team=self.team_a
         )
 
     def _goal(self, game, player):
@@ -129,13 +129,13 @@ class AssistsLeaderboardTests(TestCase):
 
         self.season_current = Season.for_date(datetime.date(2026, 8, 1))
         self.game_a = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team_a
         )
         self.game_b = Game.objects.create(
-            opponent="Feyenoord", date=datetime.date(2026, 8, 2), team=self.team_b
+            opponent=Opponent.objects.get_or_create(name="Feyenoord")[0], date=datetime.date(2026, 8, 2), team=self.team_b
         )
         self.old_game = Game.objects.create(
-            opponent="Oldenoord", date=datetime.date(2024, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Oldenoord")[0], date=datetime.date(2024, 8, 1), team=self.team_a
         )
 
     def _goal_with_assist(self, game, scorer, assister):
@@ -198,13 +198,13 @@ class AppearancesLeaderboardTests(TestCase):
         self.season_current = Season.for_date(datetime.date(2026, 8, 1))
         # game_a squad defaults to [ole, eva] (full TeamA roster)
         self.game_a = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team_a
         )
         self.game_b = Game.objects.create(
-            opponent="Feyenoord", date=datetime.date(2026, 8, 2), team=self.team_b
+            opponent=Opponent.objects.get_or_create(name="Feyenoord")[0], date=datetime.date(2026, 8, 2), team=self.team_b
         )
         self.old_game = Game.objects.create(
-            opponent="Oldenoord", date=datetime.date(2024, 8, 1), team=self.team_a
+            opponent=Opponent.objects.get_or_create(name="Oldenoord")[0], date=datetime.date(2024, 8, 1), team=self.team_a
         )
         # differentiate appearance counts: drop Eva from the old game's squad
         self.old_game.players.remove(self.eva)
@@ -257,7 +257,7 @@ class TieHandlingTests(TestCase):
         self.p6 = Player.objects.create(name="Finn", team=self.team)
         self.season_current = Season.for_date(datetime.date(2026, 8, 1))
         self.game = Game.objects.create(
-            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+            opponent=Opponent.objects.get_or_create(name="Ajax")[0], date=datetime.date(2026, 8, 1), team=self.team
         )
 
     def _goals(self, player, count):

@@ -24,7 +24,7 @@ class TeamAdmin(ModelAdmin):
 
 @admin.register(Opponent)
 class OpponentAdmin(ModelAdmin):
-    list_display = ["name", "logo"]
+    list_display = ["name", "short_name", "logo"]
     list_filter = ["seasons", "teams"]
     search_fields = ["name"]
     filter_horizontal = ["teams", "seasons"]
@@ -47,8 +47,8 @@ class PlayerAdmin(ModelAdmin):
 class GameAdmin(ModelAdmin):
     list_display = ["opponent", "date", "season", "team", "home"]
     list_filter = ["date", "season", "team", "home"]
-    search_fields = ["opponent"]
-    autocomplete_fields = ["season", "team"]
+    search_fields = ["opponent__name"]
+    autocomplete_fields = ["season", "team", "opponent"]
     filter_horizontal = ["players"]
 
 
