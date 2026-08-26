@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -39,6 +40,26 @@ class Player(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class UserPreferences(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, related_name="preferences", on_delete=models.CASCADE
+    )
+    season = models.ForeignKey(
+        Season, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    team = models.ForeignKey(
+        Team, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
+
+    def __str__(self):
+        return f"Preferences for {self.user}"
+
+    @classmethod
+    def for_user(cls, user):
+        prefs, _ = cls.objects.get_or_create(user=user)
+        return prefs
 
 
 class Game(models.Model):

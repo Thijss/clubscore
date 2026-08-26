@@ -11,6 +11,7 @@ from .models import (
     Player,
     Season,
     Team,
+    UserPreferences,
 )
 
 
@@ -38,6 +39,14 @@ class GameAdmin(ModelAdmin):
     list_display = ["opponent", "date", "season", "team"]
     list_filter = ["date", "season", "team"]
     search_fields = ["opponent"]
+    autocomplete_fields = ["season", "team"]
+
+
+@admin.register(UserPreferences)
+class UserPreferencesAdmin(ModelAdmin):
+    list_display = ["user", "season", "team"]
+    list_filter = ["season", "team"]
+    search_fields = ["user__username"]
     autocomplete_fields = ["season", "team"]
 
 

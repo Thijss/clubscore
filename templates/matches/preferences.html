@@ -1,0 +1,55 @@
+{% extends "matches/base.html" %}
+
+{% block title %}Preferences - Futsal Scores{% endblock %}
+
+{% block content %}
+{% include "matches/menu.html" %}
+
+<div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+    <h1 class="text-2xl font-bold text-sky-900 mb-1">Preferences</h1>
+    <p class="text-slate-500 mb-6">
+        Choose your team before starting a match, and optionally a season to
+        show on the homepage.
+    </p>
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+            <label for="team" class="block text-sm font-medium text-slate-700 mb-1">Team</label>
+            <select
+                id="team"
+                name="team"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            >
+                <option value="" {% if not preferences.team_id %}selected{% endif %}>No team selected</option>
+                {% for team in teams %}
+                <option value="{{ team.pk }}" {% if preferences.team_id == team.pk %}selected{% endif %}>{{ team.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="season" class="block text-sm font-medium text-slate-700 mb-1">
+                Season <span class="text-slate-400 font-normal">(optional)</span>
+            </label>
+            <select
+                id="season"
+                name="season"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+            >
+                <option value="" {% if not preferences.season_id %}selected{% endif %}>Current season</option>
+                {% for season in seasons %}
+                <option value="{{ season.pk }}" {% if preferences.season_id == season.pk %}selected{% endif %}>{{ season }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button
+            type="submit"
+            class="w-full rounded-lg bg-sky-600 px-4 py-3 font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+        >
+            Save preferences
+        </button>
+    </form>
+</div>
+{% endblock %}
