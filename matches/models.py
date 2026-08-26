@@ -119,14 +119,11 @@ class Game(models.Model):
         return self.events.filter(event_type=Event.EventType.OPPONENT_GOAL).count()
 
     def save(self, *args, **kwargs):
-        is_new = self._state.adding
         if not self.season_id:
             self.season = Season.for_date(self.date)
         if not self.team_id:
             self.team = Team.objects.first()
         super().save(*args, **kwargs)
-        if is_new:
-            self.players.set(Player.objects.filter(team=self.team))
 
 
 class Event(models.Model):
