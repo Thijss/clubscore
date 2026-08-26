@@ -136,3 +136,40 @@ class EditableToggleTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.game.goals_count, 1)
+
+    def test_delete_match_removes_game_when_editable(self):
+        response = self.client.post(
+            reverse("matches:delete_match", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True})
+        self.assertFalse(Game.objects.filter(pk=self.game.pk).exists())
+
+    def test_delete_match_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:delete_match", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Game.objects.filter(pk=self.game.pk).exists())
+
+    def test_delete_match_button_hidden_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertNotContains(response, 'id="delete-match-btn"')
+
+    def test_delete_match_button_shown_when_editable(self):
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertContains(response, 'id="delete-match-btn"')

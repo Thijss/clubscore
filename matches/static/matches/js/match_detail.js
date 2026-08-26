@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const dateDisplay = document.getElementById("date-display");
   const dateInput = document.getElementById("date-input");
   const editableToggleBtn = document.getElementById("editable-toggle-btn");
+  const deleteMatchBtn = document.getElementById("delete-match-btn");
   const csrftoken = getCookie("csrftoken");
 
   if (sessionStorage.getItem("celebrateGoal")) {
@@ -248,6 +249,22 @@ document.addEventListener("DOMContentLoaded", () => {
         .then((res) => res.json())
         .then(() => {
           window.location.reload();
+        });
+    });
+  }
+
+  if (deleteMatchBtn) {
+    deleteMatchBtn.addEventListener("click", () => {
+      if (!confirm("Delete this match? This cannot be undone.")) return;
+      fetch(`/${window.GAME_ID}/delete/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrftoken },
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.ok) {
+            window.location.href = "/";
+          }
         });
     });
   }

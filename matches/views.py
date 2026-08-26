@@ -259,3 +259,13 @@ def toggle_editable(request, pk):
     game.editable = not game.editable
     game.save(update_fields=["editable"])
     return JsonResponse({"ok": True, "editable": game.editable})
+
+
+@login_required
+@require_POST
+def delete_match(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
+    game.delete()
+    return JsonResponse({"ok": True})

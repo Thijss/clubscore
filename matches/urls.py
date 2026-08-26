@@ -28,4 +28,5 @@ urlpatterns = [
     path(
         "<int:pk>/toggle-editable/", views.toggle_editable, name="toggle_editable"
     ),
+    path("<int:pk>/delete/", views.delete_match, name="delete_match"),
 ]
