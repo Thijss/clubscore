@@ -23,5 +23,10 @@
     </div>
     {% endif %}
     {% block content %}{% endblock %}
+
+    <p class="fixed bottom-4 left-4 text-sky-100 text-sm">
+        <span class="block">Season: {{ footer_season }}</span>
+        {% if footer_team %}<span class="block">Team: {{ footer_team.name }}</span>{% endif %}
+    </p>
 </body>
 </html>

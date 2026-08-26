@@ -40,8 +40,6 @@ def home(request):
     if view_team:
         games = games.filter(team=view_team)
     return render(request, "matches/home.html", {
-        "season": season,
-        "team": view_team,
         "games": games,
         "can_record_matches": bool(preferences.edit_team_id),
     })
