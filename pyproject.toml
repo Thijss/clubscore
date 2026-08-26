@@ -10,6 +10,7 @@ dependencies = [
     "django-unfold>=0.104.1",
     "gunicorn>=26.2.0",
     "pillow>=12.3.0",
+    "whitenoise>=6.12.0",
 ]
 
 [dependency-groups]
