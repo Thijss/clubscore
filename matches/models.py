@@ -75,6 +75,7 @@ class Game(models.Model):
     team = models.ForeignKey(
         Team, related_name="games", on_delete=models.CASCADE, blank=True
     )
+    editable = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["-date"]

@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const halfTimeBtn = document.getElementById("half-time-btn");
   const dateDisplay = document.getElementById("date-display");
   const dateInput = document.getElementById("date-input");
+  const editableToggleBtn = document.getElementById("editable-toggle-btn");
   const csrftoken = getCookie("csrftoken");
 
   if (sessionStorage.getItem("celebrateGoal")) {
@@ -85,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Build the initial scorer buttons once, up front (no extra request needed).
   buildPlayerButtons(panel, null, (player) => recordGoal(player));
 
-  goalBtn.addEventListener("click", () => {
+  goalBtn?.addEventListener("click", () => {
     hideAll();
     panelWrapper.classList.remove("hidden");
   });
@@ -94,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reset();
   });
 
-  opponentGoalBtn.addEventListener("click", () => {
+  opponentGoalBtn?.addEventListener("click", () => {
     recordOpponentGoal();
   });
 
@@ -235,6 +236,19 @@ document.addEventListener("DOMContentLoaded", () => {
     dateInput.addEventListener("blur", () => {
       dateInput.classList.add("hidden");
       dateDisplay.classList.remove("hidden");
+    });
+  }
+
+  if (editableToggleBtn) {
+    editableToggleBtn.addEventListener("click", () => {
+      fetch(`/${window.GAME_ID}/toggle-editable/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrftoken },
+      })
+        .then((res) => res.json())
+        .then(() => {
+          window.location.reload();
+        });
     });
   }
 });

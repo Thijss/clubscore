@@ -25,4 +25,7 @@ urlpatterns = [
     path("<int:pk>/half-time/", views.record_half_time, name="record_half_time"),
     path("<int:pk>/undo/", views.undo_last_event, name="undo_last_event"),
     path("<int:pk>/date/", views.update_game_date, name="update_game_date"),
+    path(
+        "<int:pk>/toggle-editable/", views.toggle_editable, name="toggle_editable"
+    ),
 ]

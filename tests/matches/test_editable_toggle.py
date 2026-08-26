@@ -1,0 +1,138 @@
+import datetime
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+
+from matches.models import Game, Player, Team
+
+User = get_user_model()
+
+
+class EditableToggleTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="tester", password="pass1234")
+        self.team = Team.objects.create(name="TestTeam")
+        self.player = Player.objects.create(name="Ole", team=self.team)
+        self.client.login(username="tester", password="pass1234")
+        self.game = Game.objects.create(
+            opponent="Ajax", date=datetime.date(2026, 8, 1), team=self.team
+        )
+
+    def test_game_is_editable_by_default(self):
+        self.assertTrue(self.game.editable)
+
+    def test_toggle_editable_flips_state(self):
+        response = self.client.post(
+            reverse("matches:toggle_editable", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "editable": False})
+        self.game.refresh_from_db()
+        self.assertFalse(self.game.editable)
+
+        response = self.client.post(
+            reverse("matches:toggle_editable", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.json(), {"ok": True, "editable": True})
+        self.game.refresh_from_db()
+        self.assertTrue(self.game.editable)
+
+    def test_locked_match_hides_edit_controls(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertNotContains(response, 'id="goal-btn"')
+        self.assertNotContains(response, 'id="opponent-goal-btn"')
+        self.assertNotContains(response, 'id="half-time-btn"')
+
+    def test_editable_match_shows_edit_controls(self):
+        response = self.client.get(
+            reverse("matches:match_detail", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertContains(response, 'id="goal-btn"')
+        self.assertContains(response, 'id="opponent-goal-btn"')
+        self.assertContains(response, 'id="half-time-btn"')
+
+    def test_record_goal_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse(
+                "matches:record_goal",
+                kwargs={"pk": self.game.pk, "player_id": self.player.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.game.goals_count, 0)
+
+    def test_record_opponent_goal_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:record_opponent_goal", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.game.opponent_goals_count, 0)
+
+    def test_record_half_time_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:record_half_time", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_undo_last_event_rejected_when_locked(self):
+        self.client.post(
+            reverse(
+                "matches:record_goal",
+                kwargs={"pk": self.game.pk, "player_id": self.player.pk},
+            )
+        )
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:undo_last_event", kwargs={"pk": self.game.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.game.goals_count, 1)
+
+    def test_update_game_date_rejected_when_locked(self):
+        self.game.editable = False
+        self.game.save(update_fields=["editable"])
+
+        response = self.client.post(
+            reverse("matches:update_game_date", kwargs={"pk": self.game.pk}),
+            {"date": "2027-01-01"},
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.game.refresh_from_db()
+        self.assertEqual(self.game.date, datetime.date(2026, 8, 1))
+
+    def test_record_goal_succeeds_when_editable(self):
+        response = self.client.post(
+            reverse(
+                "matches:record_goal",
+                kwargs={"pk": self.game.pk, "player_id": self.player.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.game.goals_count, 1)

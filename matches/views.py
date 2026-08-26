@@ -117,6 +117,13 @@ def _build_events(game):
     return events
 
 
+def _locked_response():
+    return JsonResponse(
+        {"ok": False, "errors": {"__all__": ["This match is locked for editing."]}},
+        status=403,
+    )
+
+
 @login_required
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
@@ -140,6 +147,8 @@ def match_detail(request, pk):
 @require_POST
 def record_goal(request, pk, player_id):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     player = get_object_or_404(Player, pk=player_id)
     goal = Event.objects.create(
         game=game, event_type=Event.EventType.GOAL, player=player
@@ -157,6 +166,8 @@ def record_goal(request, pk, player_id):
 @require_POST
 def record_opponent_goal(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     Event.objects.create(game=game, event_type=Event.EventType.OPPONENT_GOAL)
     return JsonResponse({
         "ok": True,
@@ -169,6 +180,8 @@ def record_opponent_goal(request, pk):
 @require_POST
 def record_assist(request, pk, goal_id, player_id):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     goal = get_object_or_404(
         Event, pk=goal_id, game=game, event_type=Event.EventType.GOAL
     )
@@ -189,6 +202,8 @@ def record_assist(request, pk, goal_id, player_id):
 @require_POST
 def record_half_time(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     if game.events.filter(event_type=Event.EventType.HALF_TIME).exists():
         return JsonResponse(
             {"ok": False, "errors": {"__all__": ["Half time has already been added."]}},
@@ -202,6 +217,8 @@ def record_half_time(request, pk):
 @require_POST
 def undo_last_event(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     last_event = game.events.order_by("-created_at").first()
     if last_event:
         if last_event.event_type == Event.EventType.ASSIST and last_event.goal_id:
@@ -220,6 +237,8 @@ def undo_last_event(request, pk):
 @require_POST
 def update_game_date(request, pk):
     game = get_object_or_404(Game, pk=pk)
+    if not game.editable:
+        return _locked_response()
     new_date = request.POST.get("date", "").strip()
     try:
         parsed_date = datetime.date.fromisoformat(new_date)
@@ -231,3 +250,12 @@ def update_game_date(request, pk):
     game.season = Season.for_date(parsed_date)
     game.save()
     return JsonResponse({"ok": True, "date": game.date.isoformat()})
+
+
+@login_required
+@require_POST
+def toggle_editable(request, pk):
+    game = get_object_or_404(Game, pk=pk)
+    game.editable = not game.editable
+    game.save(update_fields=["editable"])
+    return JsonResponse({"ok": True, "editable": game.editable})
