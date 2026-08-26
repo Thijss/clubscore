@@ -34,7 +34,7 @@ In practice, this is a lightweight internal scorebook for a futsal or football c
 
 ## Project structure
 
-- `futsal_scores/` - project settings and Django URL configuration
+- `clubscore/` - project settings and Django URL configuration
 - `matches/` - the main app containing models, views, and templates for scores and fixtures
 - `users/` - user-related app logic
 - `templates/` - shared templates

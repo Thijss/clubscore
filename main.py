@@ -1,5 +1,5 @@
 def main() -> None:
-    print("Hello from futsal-scores!")
+    print("Hello from clubscore!")
 
 
 if __name__ == "__main__":

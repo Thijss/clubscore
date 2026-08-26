@@ -1,7 +1,7 @@
 """
-Production settings for futsal_scores project.
+Production settings for clubscore project.
 
-Loaded via DJANGO_SETTINGS_MODULE=futsal_scores.settings.production.
+Loaded via DJANGO_SETTINGS_MODULE=clubscore.settings.production.
 
 All security-sensitive values must be supplied via environment variables
 (see env.example). This module fails loudly if required variables are

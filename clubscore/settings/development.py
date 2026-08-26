@@ -1,7 +1,7 @@
 """
-Development settings for futsal_scores project.
+Development settings for clubscore project.
 
-Loaded via DJANGO_SETTINGS_MODULE=futsal_scores.settings.development.
+Loaded via DJANGO_SETTINGS_MODULE=clubscore.settings.development.
 Not suitable for production use.
 """
 

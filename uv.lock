@@ -75,7 +75,7 @@ wheels = [
 ]
 
 [[package]]
-name = "futsal-scores"
+name = "clubscore"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
