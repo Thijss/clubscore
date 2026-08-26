@@ -72,13 +72,14 @@ def _rank_events(events):
 
 
 def _annotate_ranks(rankings):
-    """Standard competition ranking: ties share a rank, next rank skips ahead
-    (e.g. 1, 1, 3). Also computes each row's percent relative to the top total."""
+    """Dense ranking: ties share a rank, next distinct rank is the previous
+    rank + 1 (no gaps), e.g. 1, 1, 2. Also computes each row's percent
+    relative to the top total."""
     max_total = rankings[0]["total"] if rankings else 0
     prev_total = None
     prev_rank = 0
-    for i, row in enumerate(rankings, start=1):
-        row["rank"] = prev_rank if row["total"] == prev_total else i
+    for row in rankings:
+        row["rank"] = prev_rank if row["total"] == prev_total else prev_rank + 1
         row["percent"] = int(row["total"] / max_total * 100) if max_total else 0
         prev_total = row["total"]
         prev_rank = row["rank"]
@@ -87,8 +88,8 @@ def _annotate_ranks(rankings):
 
 def _podium_groups(rankings):
     """Group rows into 3 fixed podium slots keyed by rank value (1/2/3).
-    A slot is an empty list if no player holds that rank (e.g. silver is
-    empty when two players tie for gold)."""
+    A slot is an empty list if no player holds that rank (only possible
+    when there are fewer than 3 distinct score groups overall)."""
     return [
         [row for row in rankings if row["rank"] == rank]
         for rank in (1, 2, 3)

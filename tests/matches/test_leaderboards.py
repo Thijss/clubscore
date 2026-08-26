@@ -266,8 +266,8 @@ class TieHandlingTests(TestCase):
                 game=self.game, event_type=Event.EventType.GOAL, player=player
             )
 
-    def test_tie_for_first_skips_rank_two(self):
-        # Alice and Bob both score 10, Cara scores 8 -> ranks 1, 1, 3
+    def test_tie_for_first_does_not_skip_rank_two(self):
+        # Alice and Bob both score 10, Cara scores 8 -> dense ranks 1, 1, 2
         self._goals(self.p1, 10)
         self._goals(self.p2, 10)
         self._goals(self.p3, 8)
@@ -277,9 +277,9 @@ class TieHandlingTests(TestCase):
 
         self.assertEqual(rankings["Alice"], 1)
         self.assertEqual(rankings["Bob"], 1)
-        self.assertEqual(rankings["Cara"], 3)
+        self.assertEqual(rankings["Cara"], 2)
 
-    def test_podium_gold_tie_leaves_silver_empty(self):
+    def test_podium_gold_tie_fills_silver_leaves_bronze_empty(self):
         self._goals(self.p1, 10)
         self._goals(self.p2, 10)
         self._goals(self.p3, 8)
@@ -290,8 +290,8 @@ class TieHandlingTests(TestCase):
         bronze = response.context["podium_bronze"]
 
         self.assertEqual({r["player__name"] for r in gold}, {"Alice", "Bob"})
-        self.assertEqual(silver, [])
-        self.assertEqual([r["player__name"] for r in bronze], ["Cara"])
+        self.assertEqual([r["player__name"] for r in silver], ["Cara"])
+        self.assertEqual(bronze, [])
 
     def test_tie_at_silver_stacks_both_names(self):
         self._goals(self.p1, 10)
@@ -306,10 +306,10 @@ class TieHandlingTests(TestCase):
 
         self.assertEqual([r["player__name"] for r in gold], ["Alice"])
         self.assertEqual({r["player__name"] for r in silver}, {"Bob", "Cara"})
-        self.assertEqual(bronze, [])
+        self.assertEqual([r["player__name"] for r in bronze], ["Dan"])
 
-    def test_ranks_four_and_below_skip_correctly(self):
-        # totals: 10, 9, 9, 7, 7, 5 -> ranks 1, 2, 2, 4, 4, 6
+    def test_ranks_four_and_below_are_dense(self):
+        # totals: 10, 9, 9, 7, 7, 5 -> dense ranks 1, 2, 2, 3, 3, 4
         self._goals(self.p1, 10)
         self._goals(self.p2, 9)
         self._goals(self.p3, 9)
@@ -323,12 +323,12 @@ class TieHandlingTests(TestCase):
         self.assertEqual(rankings["Alice"], 1)
         self.assertEqual(rankings["Bob"], 2)
         self.assertEqual(rankings["Cara"], 2)
-        self.assertEqual(rankings["Dan"], 4)
-        self.assertEqual(rankings["Eve"], 4)
-        self.assertEqual(rankings["Finn"], 6)
+        self.assertEqual(rankings["Dan"], 3)
+        self.assertEqual(rankings["Eve"], 3)
+        self.assertEqual(rankings["Finn"], 4)
 
         list_rows = {r["player__name"]: r["rank"] for r in response.context["list_rows"]}
-        self.assertEqual(list_rows, {"Dan": 4, "Eve": 4, "Finn": 6})
+        self.assertEqual(list_rows, {"Finn": 4})
 
     def test_no_tie_podium_unaffected(self):
         self._goals(self.p1, 10)
