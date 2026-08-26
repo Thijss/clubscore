@@ -10,3 +10,22 @@ dependencies = [
     "django-unfold>=0.104.1",
     "pillow>=12.3.0",
 ]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.16.4",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = [
+    "**/migrations/**",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "DJ"]
+ignore = ["DJ012"]
+
+[tool.ruff.lint.per-file-ignores]
+"futsal_scores/settings/*.py" = ["F403"]

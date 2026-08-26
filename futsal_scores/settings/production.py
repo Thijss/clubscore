@@ -8,7 +8,7 @@ All security-sensitive values must be supplied via environment variables
 missing rather than falling back to insecure defaults.
 """
 
-from .base import *  # noqa: F401,F403
+from .base import *
 from .base import env
 
 DEBUG = False

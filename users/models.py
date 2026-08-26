@@ -1,12 +1,10 @@
 from django.contrib.auth.models import AbstractUser, Group
-from django.db import models
 
 
 class User(AbstractUser):
     """Custom user model, defined here so it can be extended later without a
     disruptive migration to swap ``AUTH_USER_MODEL``."""
 
-    pass
 
 
 class GroupProxy(Group):
