@@ -1,0 +1,39 @@
+{% extends "matches/base.html" %}
+
+{% block title %}{% block leaderboard_title %}Leaderboards{% endblock %} - D.E.S. Adamsnood{% endblock %}
+
+{% block content %}
+{% include "matches/menu.html" %}
+
+<div class="w-full max-w-md flex flex-col gap-4">
+    <div class="flex rounded-2xl bg-white/10 p-1 gap-1 backdrop-blur">
+        <a
+            href="{% url 'matches:leaderboard_goals' %}{% if all_time %}?all_time=1{% endif %}"
+            class="flex-1 text-center rounded-xl px-3 py-2 text-sm font-semibold transition {% if active_tab == 'goals' %}bg-white text-sky-900 shadow{% else %}text-sky-100 hover:bg-white/10{% endif %}"
+        >⚽ Goals</a>
+        <a
+            href="#"
+            class="flex-1 text-center rounded-xl px-3 py-2 text-sm font-semibold transition {% if active_tab == 'assists' %}bg-white text-sky-900 shadow{% else %}text-sky-100/50 cursor-not-allowed{% endif %}"
+        >🎯 Assists</a>
+        <a
+            href="#"
+            class="flex-1 text-center rounded-xl px-3 py-2 text-sm font-semibold transition {% if active_tab == 'appearances' %}bg-white text-sky-900 shadow{% else %}text-sky-100/50 cursor-not-allowed{% endif %}"
+        >👟 Appearances</a>
+    </div>
+
+    <div class="flex items-center justify-between px-1 text-sm text-sky-100">
+        <span>
+            {% if all_time %}All-time{% else %}Season: {{ season }}{% endif %}
+            {% if team %} &middot; {{ team.name }}{% endif %}
+        </span>
+        <a
+            href="?{% if not all_time %}all_time=1{% endif %}"
+            class="rounded-full bg-white/10 px-3 py-1 font-semibold hover:bg-white/20 transition"
+        >
+            {% if all_time %}Show current season{% else %}Show all-time{% endif %}
+        </a>
+    </div>
+
+    {% block leaderboard_content %}{% endblock %}
+</div>
+{% endblock %}

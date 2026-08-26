@@ -1,0 +1,49 @@
+{% extends "matches/leaderboard_base.html" %}
+
+{% block leaderboard_title %}Goals Leaderboard{% endblock %}
+
+{% block leaderboard_content %}
+{% if rankings %}
+<div class="flex items-end justify-center gap-2 pt-4 pb-2">
+    {% for row in rankings|slice:":3" %}
+    {% if row.rank == 2 %}
+    <div class="flex flex-col items-center gap-1 order-1">
+        <span class="text-2xl">🥈</span>
+        <div class="w-24 rounded-t-2xl rounded-b-lg bg-gradient-to-b from-slate-300 to-slate-400 shadow-lg px-2 py-4 text-center h-28 flex flex-col justify-end">
+            <span class="text-sm font-bold text-white truncate">{{ row.player__name }}</span>
+            <span class="text-2xl font-extrabold text-white">{{ row.total }}</span>
+        </div>
+    </div>
+    {% elif row.rank == 1 %}
+    <div class="flex flex-col items-center gap-1 order-2">
+        <span class="text-3xl">🏆</span>
+        <div class="w-28 rounded-t-2xl rounded-b-lg bg-gradient-to-b from-amber-300 to-amber-500 shadow-xl px-2 py-4 text-center h-36 flex flex-col justify-end ring-2 ring-amber-200">
+            <span class="text-sm font-bold text-amber-950 truncate">{{ row.player__name }}</span>
+            <span class="text-3xl font-extrabold text-amber-950">{{ row.total }}</span>
+        </div>
+    </div>
+    {% else %}
+    <div class="flex flex-col items-center gap-1 order-3">
+        <span class="text-2xl">🥉</span>
+        <div class="w-24 rounded-t-2xl rounded-b-lg bg-gradient-to-b from-orange-300 to-orange-500 shadow-lg px-2 py-4 text-center h-24 flex flex-col justify-end">
+            <span class="text-sm font-bold text-white truncate">{{ row.player__name }}</span>
+            <span class="text-2xl font-extrabold text-white">{{ row.total }}</span>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+{% if rankings|length > 3 %}
+<ul class="space-y-2">
+    {% for row in rankings|slice:"3:" %}
+    {% include "matches/_leaderboard_row.html" with row=row show_team=show_team %}
+    {% endfor %}
+</ul>
+{% endif %}
+{% else %}
+<div class="rounded-2xl bg-white/95 shadow-xl p-8 text-center text-slate-400 text-sm">
+    No goals scored yet in this scope.
+</div>
+{% endif %}
+{% endblock %}

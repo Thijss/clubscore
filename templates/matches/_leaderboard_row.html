@@ -1,0 +1,23 @@
+{% comment %}
+Reusable ranked leaderboard row. Expects a `row` dict with:
+  rank, player__id, player__name, player__team__name, total, percent
+And `show_team` (bool) — whether to display the player's team name.
+{% endcomment %}
+<li class="flex items-center gap-3 rounded-xl bg-white/95 px-4 py-3 shadow">
+    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm shrink-0">
+        {{ row.rank }}
+    </span>
+    <span class="flex items-center justify-center w-9 h-9 rounded-full bg-sky-100 text-sky-800 font-bold text-sm shrink-0">
+        {{ row.player__name|first|upper }}
+    </span>
+    <span class="flex-1 min-w-0">
+        <span class="block font-semibold text-slate-800 truncate">{{ row.player__name }}</span>
+        {% if show_team %}
+        <span class="block text-xs text-slate-400 truncate">{{ row.player__team__name }}</span>
+        {% endif %}
+        <span class="block mt-1 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <span class="block h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-500" style="width: {{ row.percent }}%"></span>
+        </span>
+    </span>
+    <span class="text-xl font-extrabold text-emerald-600 shrink-0">{{ row.total }}</span>
+</li>

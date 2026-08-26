@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -44,6 +45,44 @@ def home(request):
         "games": games,
         "can_record_matches": bool(preferences.edit_team_id),
     })
+
+
+def _leaderboard_context(request):
+    """Shared season/team scoping for leaderboard pages."""
+    view_team = _get_session_view_team(request)
+    all_time = request.GET.get("all_time") == "1"
+    season = None if all_time else (
+        _get_session_view_season(request) or Season.for_date(timezone.now().date())
+    )
+    return {
+        "team": view_team,
+        "season": season,
+        "all_time": all_time,
+    }
+
+
+def leaderboard_goals(request):
+    context = _leaderboard_context(request)
+    events = Event.objects.filter(event_type=Event.EventType.GOAL)
+    if context["season"]:
+        events = events.filter(game__season=context["season"])
+    if context["team"]:
+        events = events.filter(game__team=context["team"])
+    rankings = list(
+        events.values("player__id", "player__name", "player__team__name")
+        .annotate(total=Count("id"))
+        .order_by("-total", "player__name")
+    )
+    max_total = rankings[0]["total"] if rankings else 0
+    for i, row in enumerate(rankings, start=1):
+        row["rank"] = i
+        row["percent"] = int(row["total"] / max_total * 100) if max_total else 0
+    context.update({
+        "active_tab": "goals",
+        "rankings": rankings,
+        "show_team": not context["team"],
+    })
+    return render(request, "matches/leaderboard_goals.html", context)
 
 
 @login_required
