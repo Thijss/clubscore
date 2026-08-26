@@ -3,6 +3,17 @@ function getCookie(name) {
   return match ? decodeURIComponent(match[2]) : null;
 }
 
+function showWarningMessage(text) {
+  const container = document.getElementById("messages-container");
+  if (!container) return;
+  const message = document.createElement("div");
+  message.className =
+    "w-full max-w-md rounded-lg px-4 py-3 text-sm font-medium shadow-lg pointer-events-auto bg-amber-100 text-amber-800";
+  message.textContent = text;
+  container.appendChild(message);
+  setTimeout(() => message.remove(), 4000);
+}
+
 function celebrateGoal() {
   const container = document.getElementById("confetti-container");
   if (!container) return;
@@ -123,7 +134,22 @@ document.addEventListener("DOMContentLoaded", () => {
   // Build the initial scorer buttons once, up front (no extra request needed).
   buildPlayerButtons(panel, null, (player) => recordGoal(player));
 
+  function updateManageSquadBtnState() {
+    if (!manageSquadBtn) return;
+    if (players.length === 0) {
+      manageSquadBtn.classList.remove("border-slate-300");
+      manageSquadBtn.classList.add("border-2", "border-rose-500", "animate-pulse");
+    } else {
+      manageSquadBtn.classList.remove("border-2", "border-rose-500", "animate-pulse");
+      manageSquadBtn.classList.add("border-slate-300");
+    }
+  }
+
   goalBtn?.addEventListener("click", () => {
+    if (players.length === 0) {
+      showWarningMessage("Manage squad before recording a goal.");
+      return;
+    }
     // Rebuild in case the squad was updated since the last render.
     buildPlayerButtons(panel, null, (player) => recordGoal(player));
     hideAll();
@@ -267,6 +293,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.ok) {
           players.length = 0;
           players.push(...data.players);
+          updateManageSquadBtnState();
           reset();
         } else {
           const message =

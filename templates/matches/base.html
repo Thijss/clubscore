@@ -10,7 +10,7 @@
 </head>
 <body class="min-h-screen bg-gradient-to-br from-sky-600 to-sky-900 flex items-center justify-center px-4">
     {% if messages %}
-    <div class="fixed top-4 inset-x-4 z-50 flex flex-col gap-2 items-center pointer-events-none">
+    <div id="messages-container" class="fixed top-4 inset-x-4 z-50 flex flex-col gap-2 items-center pointer-events-none">
         {% for message in messages %}
         <div class="w-full max-w-md rounded-lg px-4 py-3 text-sm font-medium shadow-lg pointer-events-auto
             {% if message.tags == 'error' %}bg-rose-100 text-rose-800
@@ -21,6 +21,8 @@
         </div>
         {% endfor %}
     </div>
+    {% else %}
+    <div id="messages-container" class="fixed top-4 inset-x-4 z-50 flex flex-col gap-2 items-center pointer-events-none"></div>
     {% endif %}
     {% block content %}{% endblock %}
 

@@ -318,8 +318,6 @@ def match_edit(request, pk):
     team = game.team
     players = list(game.players.values("id", "name"))
     team_players = list(Player.objects.filter(team=team).values("id", "name"))
-    if not players:
-        messages.info(request, "click Manage Squad to select players.")
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
