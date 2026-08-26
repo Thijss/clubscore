@@ -144,8 +144,8 @@ def _locked_response():
 @login_required
 def match_detail(request, pk):
     game = get_object_or_404(Game, pk=pk)
-    players = list(Player.objects.values("id", "name"))
-    team = Team.objects.first()
+    team = game.team
+    players = list(Player.objects.filter(team=team).values("id", "name"))
     half_time_added = game.events.filter(
         event_type=Event.EventType.HALF_TIME
     ).exists()
