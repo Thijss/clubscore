@@ -35,6 +35,19 @@ class Season(models.Model):
         return season
 
 
+class Opponent(models.Model):
+    name = models.CharField(max_length=100)
+    logo = models.ImageField(upload_to="opponent_logos/", blank=True, null=True)
+    teams = models.ManyToManyField(Team, related_name="opponents", blank=True)
+    seasons = models.ManyToManyField(Season, related_name="opponents", blank=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
 class Player(models.Model):
     name = models.CharField(max_length=100)
     team = models.ForeignKey(Team, related_name="players", on_delete=models.CASCADE)
