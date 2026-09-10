@@ -147,6 +147,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   goalBtn?.addEventListener("click", () => {
+    if (players.length === 0) {
+      showWarningMessage("Select players first.");
+      return;
+    }
+
     // Rebuild in case the squad was updated since the last render.
     buildPlayerButtons(panel, null, (player) => recordGoal(player));
     hideAll();
