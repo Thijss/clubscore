@@ -65,7 +65,7 @@ class UserPreferencesAdmin(ModelAdmin):
 
 @admin.register(GoalEvent)
 class GoalEventAdmin(ModelAdmin):
-    list_display = ("game", "player", "assist_player", "created_at")
+    list_display = ("game", "player", "own_goal", "assist_player", "created_at")
     list_filter = ("game",)
     search_fields = ("player__name", "game__opponent")
     autocomplete_fields = ("game", "player")

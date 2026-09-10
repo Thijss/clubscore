@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const opponentGoalBtn = document.getElementById("opponent-goal-btn");
   const panelWrapper = document.getElementById("player-buttons-wrapper");
   const backBtn = document.getElementById("back-btn");
+  const ownGoalBtn = document.getElementById("own-goal-btn");
   const panel = document.getElementById("player-buttons");
   const assistChoice = document.getElementById("assist-choice");
   const assistBtn = document.getElementById("assist-btn");
@@ -146,10 +147,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   goalBtn?.addEventListener("click", () => {
-    if (players.length === 0) {
-      showWarningMessage("Manage squad before recording a goal.");
-      return;
-    }
     // Rebuild in case the squad was updated since the last render.
     buildPlayerButtons(panel, null, (player) => recordGoal(player));
     hideAll();
@@ -158,6 +155,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   backBtn.addEventListener("click", () => {
     reset();
+  });
+
+  ownGoalBtn?.addEventListener("click", () => {
+    recordOwnGoal();
   });
 
   opponentGoalBtn?.addEventListener("click", () => {
@@ -218,6 +219,21 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((data) => {
         currentGoalId = data.goal_id;
         scorerId = player.id;
+        updateScoreboard(data);
+        hideAll();
+        assistChoice.classList.remove("hidden");
+      });
+  }
+
+  function recordOwnGoal() {
+    fetch(`/${window.GAME_ID}/own-goal/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrftoken },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        currentGoalId = data.goal_id;
+        scorerId = null;
         updateScoreboard(data);
         hideAll();
         assistChoice.classList.remove("hidden");

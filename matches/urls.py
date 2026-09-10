@@ -19,6 +19,7 @@ urlpatterns = [
     path("<int:pk>/", views.match_detail, name="match_detail"),
     path("<int:pk>/edit/", views.match_edit, name="match_edit"),
     path("<int:pk>/goal/<int:player_id>/", views.record_goal, name="record_goal"),
+    path("<int:pk>/own-goal/", views.record_own_goal, name="record_own_goal"),
     path(
         "<int:pk>/opponent-goal/",
         views.record_opponent_goal,

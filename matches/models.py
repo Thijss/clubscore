@@ -149,6 +149,7 @@ class Event(models.Model):
         null=True,
         blank=True,
     )
+    own_goal = models.BooleanField(default=False)
     goal = models.OneToOneField(
         "self",
         related_name="assist",
@@ -169,15 +170,12 @@ class Event(models.Model):
 
     def clean(self) -> None:
         super().clean()
-        if self.event_type in (self.EventType.GOAL, self.EventType.ASSIST):
-            if not self.player_id:
-                raise ValidationError(
-                    f"A player is required for a {self.get_event_type_display()} event."
-                )
-        elif self.player_id:
-            raise ValidationError(
-                f"{self.get_event_type_display()} events cannot have a player."
-            )
+        if self.event_type == self.EventType.GOAL:
+            self._clean_goal()
+        elif self.event_type == self.EventType.ASSIST:
+            self._clean_assist()
+        else:
+            self._clean_other_event()
 
         if self.event_type == self.EventType.ASSIST:
             if not self.goal_id:
@@ -203,6 +201,28 @@ class Event(models.Model):
                 raise ValidationError(
                     "A match can only have one half-time event."
                 )
+
+    def _clean_goal(self) -> None:
+        if self.own_goal == bool(self.player_id):
+            raise ValidationError(
+                "A goal must either be an own goal without a player or a "
+                "non-own goal with a player."
+            )
+
+    def _clean_assist(self) -> None:
+        if self.own_goal:
+            raise ValidationError("Only goals can be marked as own goals.")
+        if not self.player_id:
+            raise ValidationError(
+                f"A player is required for a {self.get_event_type_display()} event."
+            )
+
+    def _clean_other_event(self) -> None:
+        if self.player_id or self.own_goal:
+            raise ValidationError(
+                f"{self.get_event_type_display()} events cannot have a player or be "
+                "marked as an own goal."
+            )
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.full_clean()

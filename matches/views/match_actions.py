@@ -44,6 +44,27 @@ def record_goal(request: HttpRequest, pk: int, player_id: int) -> JsonResponse:
 
 @login_required
 @require_POST
+def record_own_goal(request: HttpRequest, pk: int) -> JsonResponse:
+    game = get_object_or_404(Game, pk=pk)
+    if not can_edit_game(request, game):
+        return forbidden_response()
+    if not game.editable:
+        return locked_response()
+    goal = Event.objects.create(
+        game=game,
+        event_type=Event.EventType.GOAL,
+        own_goal=True,
+    )
+    return JsonResponse({
+        "ok": True,
+        "goal_id": goal.id,
+        "goals_count": game.goals_count,
+        "opponent_goals_count": game.opponent_goals_count,
+    })
+
+
+@login_required
+@require_POST
 def record_opponent_goal(request: HttpRequest, pk: int) -> JsonResponse:
     game = get_object_or_404(Game, pk=pk)
     if not can_edit_game(request, game):

@@ -14,7 +14,7 @@
             {% if event.side == "us" and game.home or event.side == "opponent" and not game.home %}
             <div class="text-right">
                 <span class="font-semibold text-slate-800">
-                    {% if event.side == "us" %}{{ event.player }} {% endif %}({% if event.side == "us" %}<span class="text-emerald-600">{{ event.score_us }}</span>{% else %}{{ event.score_us }}{% endif %} - {% if event.side == "opponent" %}<span class="text-emerald-600">{{ event.score_opponent }}</span>{% else %}{{ event.score_opponent }}{% endif %})
+                    {% if event.side == "us" %}{% if event.own_goal %}Own goal{% else %}{{ event.player }}{% endif %} {% endif %}({% if event.side == "us" %}<span class="text-emerald-600">{{ event.score_us }}</span>{% else %}{{ event.score_us }}{% endif %} - {% if event.side == "opponent" %}<span class="text-emerald-600">{{ event.score_opponent }}</span>{% else %}{{ event.score_opponent }}{% endif %})
                 </span>
                 {% if event.assist %}
                 <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>
@@ -27,7 +27,7 @@
             <div class="w-px bg-slate-200 self-stretch"></div>
             <div class="text-left">
                 <span class="font-semibold text-slate-800">
-                    {% if event.side == "us" %}{{ event.player }} {% endif %}({% if event.side == "us" %}<span class="text-emerald-600">{{ event.score_us }}</span>{% else %}{{ event.score_us }}{% endif %} - {% if event.side == "opponent" %}<span class="text-emerald-600">{{ event.score_opponent }}</span>{% else %}{{ event.score_opponent }}{% endif %})
+                    {% if event.side == "us" %}{% if event.own_goal %}Own goal{% else %}{{ event.player }}{% endif %} {% endif %}({% if event.side == "us" %}<span class="text-emerald-600">{{ event.score_us }}</span>{% else %}{{ event.score_us }}{% endif %} - {% if event.side == "opponent" %}<span class="text-emerald-600">{{ event.score_opponent }}</span>{% else %}{{ event.score_opponent }}{% endif %})
                 </span>
                 {% if event.assist %}
                 <div class="text-xs text-slate-400">assist by {{ event.assist }}</div>

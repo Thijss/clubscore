@@ -9,7 +9,7 @@ from ..models import Event, Game, Player
 from .common import can_edit_game, get_preferences
 
 
-def _build_events(game: Game) -> list[dict[str, str | int | None]]:
+def _build_events(game: Game) -> list[dict[str, str | int | bool | None]]:
     combined = list(
         # pyrefly: ignore [missing-attribute]
         game.events.filter(
@@ -39,7 +39,8 @@ def _build_events(game: Game) -> list[dict[str, str | int | None]]:
         assist = getattr(obj, "assist", None)
         events.append({
             "side": side,
-            "player": obj.player.name if side == "us" else None,
+            "player": obj.player.name if side == "us" and obj.player else None,
+            "own_goal": obj.own_goal,
             "assist": assist.player.name if assist else None,
             "score_us": score_us,
             "score_opponent": score_opponent,
