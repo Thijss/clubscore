@@ -101,7 +101,10 @@ def _add_podium_context(context: dict[str, Any], rankings: list[dict[str, Any]])
 
 def leaderboard_goals(request: HttpRequest) -> HttpResponse:
     context = _leaderboard_context(request)
-    events = Event.objects.filter(event_type=Event.EventType.GOAL)
+    events = Event.objects.filter(
+        event_type=Event.EventType.GOAL,
+        player__isnull=False,
+    )
     if context["season"]:
         events = events.filter(game__season=context["season"])
     if context["team"]:
