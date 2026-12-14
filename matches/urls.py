@@ -34,11 +34,7 @@ urlpatterns = [
     path("<int:pk>/undo/", views.undo_last_event, name="undo_last_event"),
     path("<int:pk>/date/", views.update_game_date, name="update_game_date"),
     path("<int:pk>/players/", views.update_match_players, name="update_match_players"),
-    path(
-        "<int:pk>/toggle-editable/", views.toggle_editable, name="toggle_editable"
-    ),
-    path(
-        "<int:pk>/toggle-home/", views.toggle_home_away, name="toggle_home_away"
-    ),
+    path("<int:pk>/toggle-editable/", views.toggle_editable, name="toggle_editable"),
+    path("<int:pk>/toggle-home/", views.toggle_home_away, name="toggle_home_away"),
     path("<int:pk>/delete/", views.delete_match, name="delete_match"),
 ]

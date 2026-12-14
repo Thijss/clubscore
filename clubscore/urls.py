@@ -14,23 +14,24 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-handler404 = 'matches.views.page_not_found'
+handler404 = "matches.views.page_not_found"
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
     path(
-        'login/',
-        auth_views.LoginView.as_view(template_name='matches/login.html'),
-        name='login',
+        "login/",
+        auth_views.LoginView.as_view(template_name="matches/login.html"),
+        name="login",
     ),
-    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('', include('matches.urls')),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("", include("matches.urls")),
 ]
 
 if settings.DEBUG:

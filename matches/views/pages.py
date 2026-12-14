@@ -28,23 +28,24 @@ def home(request: HttpRequest) -> HttpResponse:
     preferences = get_preferences(request)
     view_team = get_session_view_team(request)
     season = get_session_view_season(request) or Season.for_date(timezone.now().date())
-    # pyrefly: ignore [missing-attribute]
-    games = season.games.select_related("team").order_by("-date")
+    games = season.games.select_related("team").order_by("-date")  # ty: ignore[missing-attribute]
     if view_team:
         games = games.filter(team=view_team)
-    return render(request, "matches/home.html", {
-        "games": games,
-        "can_record_matches": bool(preferences.edit_team_id),
-    })
+    return render(
+        request,
+        "matches/home.html",
+        {
+            "games": games,
+            "can_record_matches": bool(preferences.edit_team_id),
+        },
+    )
 
 
 def _leaderboard_context(request: HttpRequest) -> dict[str, Any]:
     """Shared season/team scoping for leaderboard pages."""
     view_team = get_session_view_team(request)
     all_time = request.GET.get("all_time") == "1"
-    season = None if all_time else (
-        get_session_view_season(request) or Season.for_date(timezone.now().date())
-    )
+    season = None if all_time else (get_session_view_season(request) or Season.for_date(timezone.now().date()))
     return {
         "team": view_team,
         "season": season,
@@ -71,10 +72,7 @@ def _podium_groups(rankings: list[dict[str, Any]]) -> list[list[dict[str, Any]]]
     """Group rows into 3 fixed podium slots keyed by rank value (1/2/3).
     A slot is an empty list if no player holds that rank (only possible
     when there are fewer than 3 distinct score groups overall)."""
-    return [
-        [row for row in rankings if row["rank"] == rank]
-        for rank in (1, 2, 3)
-    ]
+    return [[row for row in rankings if row["rank"] == rank] for rank in (1, 2, 3)]
 
 
 def _rank_events(events: QuerySet[Event]) -> list[dict[str, Any]]:
@@ -89,13 +87,15 @@ def _rank_events(events: QuerySet[Event]) -> list[dict[str, Any]]:
 
 def _add_podium_context(context: dict[str, Any], rankings: list[dict[str, Any]]) -> dict[str, Any]:
     podium_gold, podium_silver, podium_bronze = _podium_groups(rankings)
-    context.update({
-        "rankings": rankings,
-        "podium_gold": podium_gold,
-        "podium_silver": podium_silver,
-        "podium_bronze": podium_bronze,
-        "list_rows": [row for row in rankings if row["rank"] > 3],
-    })
+    context.update(
+        {
+            "rankings": rankings,
+            "podium_gold": podium_gold,
+            "podium_silver": podium_silver,
+            "podium_bronze": podium_bronze,
+            "list_rows": [row for row in rankings if row["rank"] > 3],
+        }
+    )
     return context
 
 
@@ -136,9 +136,7 @@ def leaderboard_appearances(request: HttpRequest) -> HttpResponse:
     if context["team"]:
         games = games.filter(team=context["team"])
     rankings = list(
-        games.values(
-            "players__id", "players__name", "players__team__name"
-        )
+        games.values("players__id", "players__name", "players__team__name")
         .filter(players__isnull=False)
         .annotate(total=Count("id", distinct=True))
         .order_by("-total", "players__name")
@@ -159,9 +157,7 @@ def new_match(request: HttpRequest) -> HttpResponse:
     if not preferences.edit_team_id:
         return redirect("matches:home")
     opponents = Opponent.objects.filter(teams=preferences.edit_team).order_by("name")
-    return render(
-        request, "matches/new_match.html", {"opponents": opponents}
-    )
+    return render(request, "matches/new_match.html", {"opponents": opponents})
 
 
 def preferences_view(request: HttpRequest) -> HttpResponse:
@@ -169,27 +165,26 @@ def preferences_view(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         view_team_id = request.POST.get("team")
         season_id = request.POST.get("season")
-        request.session[VIEW_TEAM_SESSION_KEY] = (
-            get_object_or_404(Team, pk=view_team_id).pk if view_team_id else None
-        )
-        request.session[VIEW_SEASON_SESSION_KEY] = (
-            get_object_or_404(Season, pk=season_id).pk if season_id else None
-        )
-        if request.user.is_superuser:  # pyrefly: ignore [missing-attribute]
+        request.session[VIEW_TEAM_SESSION_KEY] = get_object_or_404(Team, pk=view_team_id).pk if view_team_id else None
+        request.session[VIEW_SEASON_SESSION_KEY] = get_object_or_404(Season, pk=season_id).pk if season_id else None
+        # ty: ignore[missing-union-attribute]
+        if request.user.is_superuser:
             edit_team_id = request.POST.get("edit_team")
-            preferences.edit_team = (
-                get_object_or_404(Team, pk=edit_team_id) if edit_team_id else None
-            )
+            preferences.edit_team = get_object_or_404(Team, pk=edit_team_id) if edit_team_id else None
             preferences.save()
         messages.success(request, "Preferences saved.")
         return redirect("matches:home")
-    return render(request, "matches/preferences.html", {
-        "preferences": preferences,
-        "view_team_id": request.session.get(VIEW_TEAM_SESSION_KEY),
-        "view_season_id": request.session.get(VIEW_SEASON_SESSION_KEY),
-        "teams": Team.objects.all(),
-        "seasons": Season.objects.all(),
-    })
+    return render(
+        request,
+        "matches/preferences.html",
+        {
+            "preferences": preferences,
+            "view_team_id": request.session.get(VIEW_TEAM_SESSION_KEY),
+            "view_season_id": request.session.get(VIEW_SEASON_SESSION_KEY),
+            "teams": Team.objects.all(),
+            "seasons": Season.objects.all(),
+        },
+    )
 
 
 @login_required
@@ -202,8 +197,6 @@ def start_match(request: HttpRequest) -> HttpResponse:
                 return redirect("matches:home")
             opponent = get_object_or_404(Opponent, pk=opponent_id)
             today = timezone.now().date()
-            game = Game.objects.create(
-                opponent=opponent, date=today, team=preferences.edit_team
-            )
+            game = Game.objects.create(opponent=opponent, date=today, team=preferences.edit_team)
             return redirect("matches:match_detail", pk=game.pk)
     return redirect("matches:new_match")

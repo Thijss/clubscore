@@ -32,9 +32,7 @@ class Season(models.Model):
         from July through June (e.g. 24 July 2026 -> the 2026-2027 season).
         Creates the season on the fly if it doesn't exist yet."""
         start_year = date.year if date.month >= 7 else date.year - 1
-        season, _ = cls.objects.get_or_create(
-            start_year=start_year, defaults={"end_year": start_year + 1}
-        )
+        season, _ = cls.objects.get_or_create(start_year=start_year, defaults={"end_year": start_year + 1})
         return season
 
 
@@ -72,9 +70,7 @@ class Player(models.Model):
 
 
 class UserPreferences(models.Model):
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, related_name="preferences", on_delete=models.CASCADE
-    )
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name="preferences", on_delete=models.CASCADE)
     edit_team = models.ForeignKey(
         Team,
         related_name="+",
@@ -93,16 +89,10 @@ class UserPreferences(models.Model):
 
 
 class Game(models.Model):
-    opponent = models.ForeignKey(
-        Opponent, related_name="games", on_delete=models.PROTECT
-    )
+    opponent = models.ForeignKey(Opponent, related_name="games", on_delete=models.PROTECT)
     date = models.DateField()
-    season = models.ForeignKey(
-        Season, related_name="games", on_delete=models.PROTECT, blank=True
-    )
-    team = models.ForeignKey(
-        Team, related_name="games", on_delete=models.CASCADE, blank=True
-    )
+    season = models.ForeignKey(Season, related_name="games", on_delete=models.PROTECT, blank=True)
+    team = models.ForeignKey(Team, related_name="games", on_delete=models.CASCADE, blank=True)
     editable = models.BooleanField(default=True)
     home = models.BooleanField(default=True)
     players = models.ManyToManyField(Player, related_name="games", blank=True)
@@ -115,13 +105,15 @@ class Game(models.Model):
 
     @property
     def goals_count(self) -> int:
-        # pyrefly: ignore [missing-attribute]
-        return self.events.filter(event_type=Event.EventType.GOAL).count()
+        return self.events.filter(  # ty: ignore[missing-attribute]
+            event_type=Event.EventType.GOAL
+        ).count()
 
     @property
     def opponent_goals_count(self) -> int:
-        # pyrefly: ignore [missing-attribute]
-        return self.events.filter(event_type=Event.EventType.OPPONENT_GOAL).count()
+        return self.events.filter(  # ty: ignore[missing-attribute]
+            event_type=Event.EventType.OPPONENT_GOAL
+        ).count()
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         if not self.season_id:
@@ -186,42 +178,33 @@ class Event(models.Model):
             if goal.event_type != self.EventType.GOAL:
                 raise ValidationError("An assist can only reference a goal event.")
             if self.goal_id and self.player_id == goal.player_id:
-                raise ValidationError(
-                    "The assisting player cannot be the same player who scored the goal."
-                )
+                raise ValidationError("The assisting player cannot be the same player who scored the goal.")
         elif self.goal_id:
             raise ValidationError("Only assist events can reference a goal.")
 
         if self.event_type == self.EventType.HALF_TIME:
-            # pyrefly: ignore [missing-attribute]
-            existing = self.game.events.filter(event_type=self.EventType.HALF_TIME)
+            existing = self.game.events.filter(  # ty: ignore[missing-attribute]
+                event_type=self.EventType.HALF_TIME
+            )
             if self.pk:
                 existing = existing.exclude(pk=self.pk)
             if existing.exists():
-                raise ValidationError(
-                    "A match can only have one half-time event."
-                )
+                raise ValidationError("A match can only have one half-time event.")
 
     def _clean_goal(self) -> None:
         if self.own_goal == bool(self.player_id):
-            raise ValidationError(
-                "A goal must either be an own goal without a player or a "
-                "non-own goal with a player."
-            )
+            raise ValidationError("A goal must either be an own goal without a player or a non-own goal with a player.")
 
     def _clean_assist(self) -> None:
         if self.own_goal:
             raise ValidationError("Only goals can be marked as own goals.")
         if not self.player_id:
-            raise ValidationError(
-                f"A player is required for a {self.get_event_type_display()} event."
-            )
+            raise ValidationError(f"A player is required for a {self.get_event_type_display()} event.")
 
     def _clean_other_event(self) -> None:
         if self.player_id or self.own_goal:
             raise ValidationError(
-                f"{self.get_event_type_display()} events cannot have a player or be "
-                "marked as an own goal."
+                f"{self.get_event_type_display()} events cannot have a player or be marked as an own goal."
             )
 
     def save(self, *args: Any, **kwargs: Any) -> None:
@@ -250,7 +233,7 @@ class HalfTimeEventManager(models.Manager["Event"]):
 
 
 class GoalEvent(Event):
-    objects = GoalEventManager()  # pyrefly: ignore [bad-assignment]  # complex
+    objects = GoalEventManager()
 
     class Meta:
         proxy = True
@@ -259,7 +242,7 @@ class GoalEvent(Event):
 
 
 class AssistEvent(Event):
-    objects = AssistEventManager()  # pyrefly: ignore [bad-assignment]  # complex
+    objects = AssistEventManager()
 
     class Meta:
         proxy = True
@@ -268,7 +251,7 @@ class AssistEvent(Event):
 
 
 class OpponentGoalEvent(Event):
-    objects = OpponentGoalEventManager()  # pyrefly: ignore [bad-assignment]  # complex
+    objects = OpponentGoalEventManager()
 
     class Meta:
         proxy = True
@@ -277,7 +260,7 @@ class OpponentGoalEvent(Event):
 
 
 class HalfTimeEvent(Event):
-    objects = HalfTimeEventManager()  # pyrefly: ignore [bad-assignment]  # complex
+    objects = HalfTimeEventManager()
 
     class Meta:
         proxy = True

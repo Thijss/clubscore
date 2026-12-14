@@ -71,8 +71,9 @@ class GoalEventAdmin(ModelAdmin):
     autocomplete_fields = ("game", "player")
     exclude = ("event_type", "goal")
 
-    # pyrefly: ignore [bad-override]  # complex
-    def save_model(self, request: HttpRequest, obj: Event, form: Any, change: bool) -> None:
+    def save_model(  # ty: ignore[incompatible-method-override]
+        self, request: HttpRequest, obj: Event, form: Any, change: bool
+    ) -> None:
         obj.event_type = Event.EventType.GOAL
         super().save_model(request, obj, form, change)
 
@@ -91,8 +92,9 @@ class AssistEventAdmin(ModelAdmin):
     raw_id_fields = ("goal",)
     exclude = ("event_type",)
 
-    # pyrefly: ignore [bad-override]  # complex
-    def save_model(self, request: HttpRequest, obj: Event, form: Any, change: bool) -> None:
+    def save_model(  # ty: ignore[incompatible-method-override]
+        self, request: HttpRequest, obj: Event, form: Any, change: bool
+    ) -> None:
         obj.event_type = Event.EventType.ASSIST
         super().save_model(request, obj, form, change)
 
@@ -105,8 +107,9 @@ class OpponentGoalEventAdmin(ModelAdmin):
     autocomplete_fields = ("game",)
     exclude = ("event_type", "player", "goal")
 
-    # pyrefly: ignore [bad-override]  # complex
-    def save_model(self, request: HttpRequest, obj: Event, form: Any, change: bool) -> None:
+    def save_model(  # ty: ignore[incompatible-method-override]
+        self, request: HttpRequest, obj: Event, form: Any, change: bool
+    ) -> None:
         obj.event_type = Event.EventType.OPPONENT_GOAL
         super().save_model(request, obj, form, change)
 
@@ -119,7 +122,8 @@ class HalfTimeEventAdmin(ModelAdmin):
     autocomplete_fields = ("game",)
     exclude = ("event_type", "player", "goal")
 
-    # pyrefly: ignore [bad-override]  # complex
-    def save_model(self, request: HttpRequest, obj: Event, form: Any, change: bool) -> None:
+    def save_model(  # ty: ignore[incompatible-method-override]
+        self, request: HttpRequest, obj: Event, form: Any, change: bool
+    ) -> None:
         obj.event_type = Event.EventType.HALF_TIME
         super().save_model(request, obj, form, change)
