@@ -32,6 +32,18 @@ In practice, this is a lightweight internal scorebook for a futsal or football c
 - Unfold admin styling
 - uv for dependency management
 
+## Dependency updates
+
+Dependabot checks Python (`uv`) and GitHub Actions dependencies daily at 05:00 Europe/Amsterdam. Its pull requests are queued for squash auto-merge by `.github/workflows/dependabot-auto-merge.yml`; GitHub merges them only when the required CI check, `checks`, passes.
+
+Auto-merge also depends on repository settings:
+
+- **Settings → General → Pull Requests:** enable **Allow auto-merge**.
+- **Settings → Rules → Rulesets:** require the `checks` status check on the default branch.
+- **Settings → Actions → Policies:** allow `pull_request_target` for `.github/workflows/dependabot-auto-merge.yml` and restrict actors to Dependabot and trusted maintainers.
+
+`pull_request_target` runs with elevated permissions. The auto-merge workflow is limited to Dependabot-authored pull requests and must not check out or execute pull-request code.
+
 ## Project structure
 
 - `clubscore/` - project settings and Django URL configuration
