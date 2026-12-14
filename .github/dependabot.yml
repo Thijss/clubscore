@@ -3,8 +3,12 @@ updates:
   - package-ecosystem: uv
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Amsterdam
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Amsterdam
