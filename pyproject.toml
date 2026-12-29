@@ -15,7 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "django-stubs>=6.1.0",
+    "django-stubs>=6.1.4",
     "poethepoet>=0.49.0",
     "ruff>=0.17.8",
     "ty>=1.5.0",
